@@ -32,9 +32,9 @@ the only true prerequisites are `zsh`, `git`, and `curl`. All shell wiring lives
 native command.
 
 On macOS (non-headless), the bootstrap also installs [AeroSpace](https://nikitabobko.github.io/AeroSpace),
-an i3-like tiling WM, and manages `~/.aerospace.toml`. It is the repo's only Homebrew **cask** and its
-only **tap** (`nikitabobko/tap`, the upstream author's own) — everything else brew installs is
-homebrew-core.
+an i3-like tiling WM, and manages `~/.aerospace.toml`, plus the Fira Code fonts. AeroSpace is the
+repo's only third-party **tap** (`nikitabobko/tap`, the upstream author's own) — everything else brew
+installs is homebrew-core or homebrew-cask.
 
 ### Aliases
 
