@@ -1,0 +1,21 @@
+{{ if and (eq .chezmoi.os "darwin") (not .headless) (not .container) -}}
+#!/bin/sh
+# Terminal fonts, from homebrew-cask. Gated to non-headless Macs like AeroSpace.
+# If an app doesn't list a new font, run `killall fontd` and reopen the app.
+#
+# Never fails the apply: same policy as install-system-packages.sh.
+set -eu
+
+command -v brew >/dev/null 2>&1 || {
+  echo "==> no brew; skipping fonts" >&2
+  exit 0
+}
+
+for cask in font-fira-code font-fira-code-nerd-font; do
+  brew list --cask "$cask" >/dev/null 2>&1 && continue
+  echo "==> Installing $cask"
+  brew install --cask "$cask" ||
+    echo "==> $cask install failed; install manually: brew install --cask $cask" >&2
+done
+exit 0
+{{ end -}}
