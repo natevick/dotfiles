@@ -27,7 +27,6 @@ ripgrep = "latest"
 node = "24"
 helix = "latest"
 bottom = "latest"    # `btm` — lighter, narrow-friendly
-herdr = "0.9.5"      # agent multiplexer; pinned because it is pre-1.0 and ships weekly
 op = "latest"
 {{- if eq .chezmoi.os "linux" }}
 "npm:@endevco/aube" = { version = "latest", npm_args = "--ignore-scripts=false" }   # aube — our Node package manager (jdx, same author as mise); its preinstall fetches the arch-specific binary
