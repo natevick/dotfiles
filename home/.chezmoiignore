@@ -53,3 +53,10 @@ Library/**
 {{ if or (ne .chezmoi.os "darwin") .headless }}
 .aerospace.toml
 {{ end }}
+
+# ~/.ssh/config is macOS-only: it points at the 1Password agent socket and
+# overrides Apple's crypto.conf (which prefers non-PQ ecdh-sha2-nistp256).
+# Linux hosts keep their own config; older OpenSSH rejects unknown KEX names.
+{{ if ne .chezmoi.os "darwin" }}
+.ssh/config
+{{ end }}
