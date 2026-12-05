@@ -1,0 +1,3 @@
+{{- /* Rex ships its CLI inside the app bundle; link it only where Rex is installed. */ -}}
+{{- $rex := "/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex" -}}
+{{- if stat $rex }}{{ $rex }}{{ end -}}
