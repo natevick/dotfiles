@@ -60,3 +60,8 @@ Library/**
 {{ if ne .chezmoi.os "darwin" }}
 .ssh/config
 {{ end }}
+
+# Rex is a macOS app; its CLI lives in the app bundle.
+{{ if ne .chezmoi.os "darwin" }}
+.local/bin/rex
+{{ end }}
