@@ -124,8 +124,10 @@ outer.right =      5
 # See: https://nikitabobko.github.io/AeroSpace/guide#binding-modes
 # 'main' binding mode must be always presented
 [mode.main.binding]
-alt-r = 'mode resize'
-alt-shift-c = 'reload-config'
+# Hyper (cmd-alt-ctrl-shift) is sent by the keyboard itself.
+cmd-alt-ctrl-shift-r = 'mode resize'
+cmd-alt-ctrl-shift-x = 'mode move'   # move/send windows: see [mode.move.binding]
+cmd-alt-ctrl-shift-c = 'reload-config'
 
 # All possible keys:
 # - Letters.        a, b, c, ..., z
@@ -148,74 +150,70 @@ cmd-alt-h = []
 
 # See: https://nikitabobko.github.io/AeroSpace/commands#exec-and-forget
 # You can uncomment the following lines to open up terminal with alt + enter shortcut (like in i3)
-alt-enter = 'exec-and-forget open -n /Applications/Ghostty.app'
+cmd-alt-ctrl-shift-enter = 'exec-and-forget open -n /Applications/Ghostty.app'
 
 # See: https://nikitabobko.github.io/AeroSpace/commands#layout
-alt-slash = 'layout tiles horizontal vertical'
-alt-comma = 'layout accordion horizontal vertical'
+cmd-alt-ctrl-shift-slash = 'layout tiles horizontal vertical'
+cmd-alt-ctrl-shift-comma = 'layout accordion horizontal vertical'
 
 # See: https://nikitabobko.github.io/AeroSpace/commands#focus
-alt-h = 'focus --boundaries-action wrap-around-the-workspace left'
-alt-j = 'focus --boundaries-action wrap-around-the-workspace down'
-alt-k = 'focus --boundaries-action wrap-around-the-workspace up'
-alt-l = 'focus --boundaries-action wrap-around-the-workspace right'
+cmd-alt-ctrl-shift-h = 'focus --boundaries-action wrap-around-the-workspace left'
+cmd-alt-ctrl-shift-j = 'focus --boundaries-action wrap-around-the-workspace down'
+cmd-alt-ctrl-shift-k = 'focus --boundaries-action wrap-around-the-workspace up'
+cmd-alt-ctrl-shift-l = 'focus --boundaries-action wrap-around-the-workspace right'
 
-# Consider using 'join-with' command as a 'split' replacement if you want to enable
-# normalizations
-alt-shift-backslash = 'split horizontal'
-alt-shift-minus = 'split vertical'
+cmd-alt-ctrl-shift-f = 'fullscreen'
 
-alt-f = 'fullscreen'
-
-alt-s = 'layout v_accordion' # 'layout stacking' in i3
-alt-w = 'layout h_accordion' # 'layout tabbed' in i3
-alt-e = 'layout tiles horizontal vertical' # 'layout toggle split' in i3
-
-alt-shift-space = 'layout floating tiling' # 'floating toggle' in i3
-
-# See: https://nikitabobko.github.io/AeroSpace/commands#move
-alt-shift-h = 'move left'
-alt-shift-j = 'move down'
-alt-shift-k = 'move up'
-alt-shift-l = 'move right'
+cmd-alt-ctrl-shift-s = 'layout v_accordion' # 'layout stacking' in i3
+cmd-alt-ctrl-shift-w = 'layout h_accordion' # 'layout tabbed' in i3
+cmd-alt-ctrl-shift-e = 'layout tiles horizontal vertical' # 'layout toggle split' in i3
 
 # See: https://nikitabobko.github.io/AeroSpace/commands#resize
-# alt-shift-minus = 'resize smart -50'
-# alt-shift-equal = 'resize smart +50'
+# cmd-alt-ctrl-shift-minus = 'resize smart -50'
+# cmd-alt-ctrl-shift-equal = 'resize smart +50'
 
 # See: https://nikitabobko.github.io/AeroSpace/commands#workspace
-alt-1 = 'workspace 1'
-alt-2 = 'workspace 2'
-alt-3 = 'workspace 3'
-alt-4 = 'workspace 4'
-alt-5 = 'workspace 5'
-alt-6 = 'workspace 6'
-alt-7 = 'workspace 7'
-alt-8 = 'workspace 8'
-alt-9 = 'workspace 9'
-alt-0 = 'workspace 0'
-alt-m = 'workspace M'
-
-# See: https://nikitabobko.github.io/AeroSpace/commands#move-node-to-workspace
-alt-shift-1 = 'move-node-to-workspace 1'
-alt-shift-2 = 'move-node-to-workspace 2'
-alt-shift-3 = 'move-node-to-workspace 3'
-alt-shift-4 = 'move-node-to-workspace 4'
-alt-shift-5 = 'move-node-to-workspace 5'
-alt-shift-6 = 'move-node-to-workspace 6'
-alt-shift-7 = 'move-node-to-workspace 7'
-alt-shift-8 = 'move-node-to-workspace 8'
-alt-shift-9 = 'move-node-to-workspace 9'
-alt-shift-0 = 'move-node-to-workspace 0'
-alt-shift-m = 'move-node-to-workspace M'
+cmd-alt-ctrl-shift-1 = 'workspace 1'
+cmd-alt-ctrl-shift-2 = 'workspace 2'
+cmd-alt-ctrl-shift-3 = 'workspace 3'
+cmd-alt-ctrl-shift-4 = 'workspace 4'
+cmd-alt-ctrl-shift-5 = 'workspace 5'
+cmd-alt-ctrl-shift-6 = 'workspace 6'
+cmd-alt-ctrl-shift-7 = 'workspace 7'
+cmd-alt-ctrl-shift-8 = 'workspace 8'
+cmd-alt-ctrl-shift-9 = 'workspace 9'
+cmd-alt-ctrl-shift-0 = 'workspace 0'
+cmd-alt-ctrl-shift-m = 'workspace M'
 
 # See: https://nikitabobko.github.io/AeroSpace/commands#workspace-back-and-forth
-alt-tab = 'workspace-back-and-forth'
-# See: https://nikitabobko.github.io/AeroSpace/commands#move-workspace-to-monitor
-alt-shift-tab = 'move-workspace-to-monitor --wrap-around next'
+cmd-alt-ctrl-shift-tab = 'workspace-back-and-forth'
 
 # See: https://nikitabobko.github.io/AeroSpace/commands#mode
-# alt-shift-semicolon = 'mode service'
+# cmd-alt-ctrl-shift-semicolon = 'mode service'
+
+[mode.move.binding]
+# Window moves stay in the mode for repeats; sending to a workspace exits it.
+h = 'move left'
+j = 'move down'
+k = 'move up'
+l = 'move right'
+backslash = 'split horizontal'
+minus = 'split vertical'
+space = ['layout floating tiling', 'mode main']
+tab = ['move-workspace-to-monitor --wrap-around next', 'mode main']
+1 = ['move-node-to-workspace 1', 'mode main']
+2 = ['move-node-to-workspace 2', 'mode main']
+3 = ['move-node-to-workspace 3', 'mode main']
+4 = ['move-node-to-workspace 4', 'mode main']
+5 = ['move-node-to-workspace 5', 'mode main']
+6 = ['move-node-to-workspace 6', 'mode main']
+7 = ['move-node-to-workspace 7', 'mode main']
+8 = ['move-node-to-workspace 8', 'mode main']
+9 = ['move-node-to-workspace 9', 'mode main']
+0 = ['move-node-to-workspace 0', 'mode main']
+m = ['move-node-to-workspace M', 'mode main']
+enter = 'mode main'
+esc = 'mode main'
 
 # 'service' binding mode declaration.
 # See: https://nikitabobko.github.io/AeroSpace/guide#binding-modes
