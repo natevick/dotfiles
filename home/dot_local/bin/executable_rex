@@ -1,0 +1,6 @@
+#!/bin/sh
+# Rex ships its CLI inside the app bundle, off PATH. This is a shim rather than
+# a symlink_*.tmpl because CI shellchecks every file in this directory, and a Go
+# template does not parse as shell. .chezmoiignore keeps it off hosts without
+# Rex.app.
+exec "/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex" "$@"

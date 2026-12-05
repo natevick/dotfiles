@@ -61,7 +61,8 @@ Library/**
 .ssh/config
 {{ end }}
 
-# Rex is a macOS app; its CLI lives in the app bundle.
-{{ if ne .chezmoi.os "darwin" }}
+# Rex is a macOS app; its CLI lives in the app bundle. The shim only lands
+# where Rex.app is installed.
+{{ if or (ne .chezmoi.os "darwin") (not (stat "/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex")) }}
 .local/bin/rex
 {{ end }}
