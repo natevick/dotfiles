@@ -1,6 +1,6 @@
 # Global preferences — Nate Vick
 
-Managed by chezmoi (`~/.dotfiles` → `home/dot_claude/CLAUDE.md`). Edit in the repo, not here — in-place edits get reverted on the next apply.
+Managed by chezmoi (`~/.local/share/chezmoi` → `home/dot_claude/CLAUDE.md`). Edit in the repo, not here — in-place edits get reverted on the next apply.
 
 ## Communication
 
@@ -15,7 +15,7 @@ Managed by chezmoi (`~/.dotfiles` → `home/dot_claude/CLAUDE.md`). Edit in the 
 
 ## Environment
 
-- Editor is vim. CLI tools come from mise. Dotfiles are chezmoi-managed at `~/.dotfiles`.
+- Editor is vim. CLI tools come from mise. Dotfiles are chezmoi-managed at `~/.local/share/chezmoi`.
 - Before editing a config file in `$HOME`, check `chezmoi managed` — managed files are edited in the repo then `chezmoi apply`d, never in place (in-place edits create drift and get silently reverted).
 - Primary stack: Ruby/Rails at ClickFunnels (Rails 8.1, PostgreSQL, Hotwire, Tailwind, RSpec, RuboCop, RWX CI). Detect the Ruby version manager before running Ruby commands.
 - The `norm` account on norm-open-claw belongs to Norm (Nate's AI agent) — never touch its `~/.claude`.
