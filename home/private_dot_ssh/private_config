@@ -9,3 +9,5 @@ Host *
 	# Prefer post-quantum key exchange; Apple's /etc/ssh/crypto.conf otherwise
 	# prepends non-PQ ecdh-sha2-nistp256. See https://www.openssh.org/pq.html
 	KexAlgorithms ^mlkem768x25519-sha256,sntrup761x25519-sha512
+Host *
+	IdentityAgent "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
