@@ -6,3 +6,11 @@ rex.bind("ctrl+a>k", "pane.focus", { direction = "up" })
 rex.bind("ctrl+a>l", "pane.focus", { direction = "right" })
 rex.bind("ctrl+a>shift+\\", "pane.split", { direction = "right" })
 rex.bind("ctrl+a>-", "pane.split", { direction = "down" })
+
+-- ── Migrated from tmux (~/.tmux.conf), prefix ctrl+a ──────────────────────
+-- ctrl+a>h/j/k/l and ctrl+a>- (tmux lines 5–8, 10): existing lines 3–6 and 8 above kept, by decision.
+-- ctrl+a>shift+\ (tmux line 9) is already bound identically on line 7 above.
+-- ctrl+a>ctrl+a prefix passthrough is already on line 2 above.
+
+-- ── Migrated from Ghostty (config.ghostty) ────────────────────────────────
+-- No keybind lines in the Ghostty config; nothing to bind.
