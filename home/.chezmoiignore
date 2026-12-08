@@ -9,10 +9,11 @@
 .claude/skills/use-spark
 {{ end }}
 
-# launchd is macOS-only
+# launchd is macOS-only; the devcontainer wrapper only matters for OrbStack, which is macOS-only
 {{ if ne .chezmoi.os "darwin" }}
 Library
 Library/**
+.config/zsh/functions/devcontainer
 {{ end }}
 
 # systemd user units are Linux-only; agent accounts schedule their own work
