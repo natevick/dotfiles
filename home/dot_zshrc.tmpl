@@ -116,6 +116,8 @@ bindkey '^[[B' down-line-or-beginning-search; bindkey '^[OB' down-line-or-beginn
 # plain PATH/fpath edits with no subprocess, so they stay sync.
 [[ -d "$HOME/.grok/bin" ]] && { export PATH="$HOME/.grok/bin:$PATH"; fpath=("$HOME/.grok/completions/zsh" $fpath); }
 [[ -d "$HOME/.composio" ]] && export PATH="$HOME/.composio:$PATH"
+# Added by Cap
+[[ -d "$HOME/.cap/bin" ]] && export PATH="$HOME/.cap/bin:$PATH"
 
 # ---- chezmoi drift nudge ----
 # Shows once when the live machine has drifted from the dotfiles source, then
