@@ -1,0 +1,3 @@
+#!/bin/sh
+"$HOME/.local/bin/dotfiles-sync"
+exec "$HOME/.local/bin/repo-sync"

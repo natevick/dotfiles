@@ -6,9 +6,7 @@
 	<string>com.natevick.claude-memory-backup</string>
 	<key>ProgramArguments</key>
 	<array>
-		<string>/bin/sh</string>
-		<string>-c</string>
-		<string>"$HOME/.local/bin/claude-memory-backup"</string>
+		<string>{{ .chezmoi.homeDir }}/.local/bin/claude-memory-backup</string>
 	</array>
 	<key>StartCalendarInterval</key>
 	<dict>
