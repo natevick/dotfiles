@@ -25,9 +25,25 @@ set -u
 PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 export PATH
 
+op_agent="$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+if [ -S "$op_agent" ] && [ -z "${SSH_CONNECTION-}" ]; then export SSH_AUTH_SOCK="$op_agent"; fi
+
+dotfiles_clone() {
+  src=$(chezmoi source-path 2>/dev/null)
+  if [ -n "$src" ] && root=$(git -C "$src" rev-parse --show-toplevel 2>/dev/null); then
+    echo "$root"
+  else
+    echo "$HOME/.dotfiles"
+  fi
+}
+
+hooks_missing() {
+  [ -f "$1/.pre-commit-config.yaml" ] && ! (cd "$1" && [ -x "$(git rev-parse --git-path hooks/pre-commit)" ])
+}
+
 STATUS="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles-sync.status"
 # override (space-separated, may be empty) to test against throwaway repos
-REPOS="${DOTFILES_SYNC_REPOS-$HOME/.dotfiles $HOME/.dotfiles-work $HOME/Projects/personal/scripts}"
+REPOS="${DOTFILES_SYNC_REPOS-$(dotfiles_clone) $HOME/.dotfiles-work $HOME/Projects/personal/scripts}"
 PROBLEMS=""
 
 log() { printf '%s %s\n' "$(date +%H:%M:%S)" "$1"; }
@@ -96,11 +112,15 @@ sync_repo() {
   fi
 
   if [ -n "$(g status --porcelain)" ]; then
+    if hooks_missing "$dir"; then
+      problem "$name: pre-commit hook not installed, nothing committed — run 'pre-commit install' in $dir"
+      return
+    fi
     msg="chore(sync): auto-commit $(date '+%Y-%m-%d %H:%M')"
     g add -A
     # hygiene hooks may auto-fix files on the first try; re-add and retry once
     if ! g commit -qm "$msg" && ! { g add -A && g commit -qm "$msg"; }; then
-      problem "$name: commit blocked (hooks?) — uncommitted work remains on $branch; see /tmp/repo-sync.log"
+      problem "$name: commit blocked (hooks or signing?) — uncommitted work remains on $branch; see /tmp/repo-sync.log"
       return
     fi
     log "$name: committed local changes on $branch"
