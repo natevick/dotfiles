@@ -6,9 +6,7 @@
 	<string>com.natevick.repo-sync</string>
 	<key>ProgramArguments</key>
 	<array>
-		<string>/bin/sh</string>
-		<string>-c</string>
-		<string>"$HOME/.local/bin/dotfiles-sync"; "$HOME/.local/bin/repo-sync"</string>
+		<string>{{ .chezmoi.homeDir }}/.local/bin/dotfiles-hourly-sync</string>
 	</array>
 	<key>StartInterval</key>
 	<integer>3600</integer>

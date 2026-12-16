@@ -44,6 +44,9 @@ fi
 PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 export PATH
 
+op_agent="$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+if [ -S "$op_agent" ] && [ -z "${SSH_CONNECTION-}" ]; then export SSH_AUTH_SOCK="$op_agent"; fi
+
 # multiple machines push to this repo — sync before mirroring.
 #
 # Was `cd "$WORK" && git pull … || true`, which shellcheck SC2015'd and was right to: in
@@ -91,7 +94,11 @@ if git diff --cached --quiet; then
 fi
 msg="chore: claude memory backup $(date +%Y-%m-%d)"
 # hygiene hooks may auto-fix files on the first try; re-add and retry once
-git commit -qm "$msg" || { git add claude-memory; git commit -qm "$msg"; }
+if ! git commit -qm "$msg" && ! { git add claude-memory && git commit -qm "$msg"; }; then
+  note FAILED "commit blocked (hooks or signing?) - NOTHING WAS BACKED UP"
+  warn "FAILED - commit blocked in $WORK (hooks or signing?). Nothing was backed up."
+  exit 1
+fi
 # lost a push race with another machine? rebase and retry once
 git push -q origin main || { git pull --rebase -q origin main && git push -q origin main; }
 note OK "$files files at $(git rev-parse --short HEAD)"

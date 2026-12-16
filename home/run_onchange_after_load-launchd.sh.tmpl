@@ -1,7 +1,7 @@
 {{ if eq .chezmoi.os "darwin" -}}
 #!/bin/sh
 # (Re)loads launchd agents when their plists change.
-# plist hash: {{ include "Library/LaunchAgents/com.natevick.claude-memory-backup.plist" | sha256sum }} {{ include "Library/LaunchAgents/com.natevick.repo-sync.plist" | sha256sum }}
+# plist hash: {{ include "Library/LaunchAgents/com.natevick.claude-memory-backup.plist.tmpl" | sha256sum }} {{ include "Library/LaunchAgents/com.natevick.repo-sync.plist.tmpl" | sha256sum }}
 set -eu
 UID_N=$(id -u)
 for label in com.natevick.claude-memory-backup com.natevick.repo-sync; do
