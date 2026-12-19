@@ -7,7 +7,7 @@
 	name = {{ .name }}
 	email = {{ .email }}
 {{- if $sign }}
-	signingkey = ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQDhRtxLLl2vDUMDfvb0kOXYP4/iwNMACV7oKGNTVrKRrBCRJ8Dbz+UgeeA0WlKlX07HuRYNfOK7dIHVuOORJ2pZipGSTN78sXtiB4Ei5A2kB21AtWB3HcNAngtvsBSzvULUWQbO4D6lcGmH8oiz+kK5i/Hv19rRkKaG6lVCJeafsasoJiKITH8EG6c5bdU+lMoMPRsTpwrftn9be9ut62p4DLXNeMAH0VOVSROSwyNR7YmZ0i9mEr/UKRB7655RrK+23K3+MsGWIY124FNonNq0xRM/xcYinkYAcBvFjUqQzI1vDjnWPpkeh5WyT/jHFd+GiXkDL2b9dy+/nWJpJm7rEyZpaB5nKiayu/m0mwRsi1RX6yuMdvzzcl55rFU3Tq6FV7BZzH1RGctDsM1gSsNeBJf6X/rgl8IOr1feDvkf/7fYeOASg7CDI8QJ1KjvjDsetqGGDw5DVvYoA9wo6P+NNCVvRVSMVLAUac9vJ92u9gbtK7e42jlYE/4uUMhC4+j+Dhe/dSMHenSkVHJa6GuZrzzsnbkLV5uZeve/J6FawsxNyPpdx328TSNVWwHhFGHaoKNy/kxwlAqGvVSM7VR4pjAvATHblSiz4nHIvTy/knm6DgTbmNnb8wZEDr/JC6Y4kHjVBbs8AL/paSmJmea5X6XF8GpVfK7CI6Trr2qE8Q==
+	signingkey = {{ includeTemplate "ssh-signing-key" . | trim }}
 {{- end }}
 [push]
 	default = simple
@@ -66,6 +66,10 @@
 {{- if $sign }}
 [gpg]
 	format = ssh
+{{- /* Lets `git log --show-signature` and `%G?` check SSH signatures locally;
+     without it they report every signed commit as unsigned. */}}
+[gpg "ssh"]
+	allowedSignersFile = ~/.config/git/allowed_signers
 [commit]
 	gpgsign = true
 {{- end }}
