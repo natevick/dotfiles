@@ -1,0 +1,7 @@
+{{- /* The keys git trusts when it verifies SSH-signed commits, one line per
+     key: principals (the committer emails it may sign for), then the key. */ -}}
+{{- $principals := list "nate@vick.codes" -}}
+{{- if and (not .agent) (ne .email "nate@vick.codes") -}}
+{{-   $principals = append $principals .email -}}
+{{- end -}}
+{{ join "," $principals }} namespaces="git" {{ includeTemplate "ssh-signing-key" . | trim }}
