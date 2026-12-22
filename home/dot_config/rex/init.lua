@@ -14,3 +14,7 @@ rex.bind("ctrl+a>-", "pane.split", { direction = "down" })
 
 -- ── Migrated from Ghostty (config.ghostty) ────────────────────────────────
 -- No keybind lines in the Ghostty config; nothing to bind.
+
+if rex.plugin then
+  rex.plugin{ name = "agents", module = "agents" }
+end
