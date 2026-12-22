@@ -32,6 +32,8 @@ jobs:
       - uses: actions/checkout@v7
       - name: Audit-record encoding
         run: ./tests/test-norm-audit.sh
+      - name: Nightly tool update
+        run: ./tests/test-tool-update.sh
       - name: ls/cat wrappers on non-terminal stdio
         run: |
           sudo apt-get update && sudo apt-get install -y --no-install-recommends zsh

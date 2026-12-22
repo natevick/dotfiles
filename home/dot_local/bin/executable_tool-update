@@ -1,0 +1,51 @@
+#!/bin/sh
+set -u
+PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:/opt/homebrew/bin:$PATH"
+export PATH
+languages="ruby node bun python go rust erlang elixir zig"
+
+is_language() { case " $languages " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
+online() { curl -fsS -o /dev/null --max-time 5 https://github.com 2>/dev/null; }
+outdated() { mise outdated --json 2>/dev/null | jq -r '.[] | "\(.name) \(.current) -> \(.latest)"'; }
+
+finish() {
+  echo "--- tool-update $1"
+  [ "$1" = FAILED ] || exit 0
+  osascript -e "display notification \"$2 — see /tmp/tool-update.log\" with title \"tool-update\"" 2>/dev/null
+  exit 1
+}
+
+echo "--- tool-update start $(date)"
+cd "$HOME" || exit 1
+tries=0
+until online; do
+  tries=$((tries + 1))
+  [ "$tries" -lt "${TOOL_UPDATE_TRIES:-30}" ] || finish "skipped, offline"
+  sleep 10
+done
+
+failed=""
+mise self-update -y || failed="mise"
+
+set --
+for language in $languages; do set -- "$@" -x "$language"; done
+mise upgrade -y "$@" || echo "mise upgrade exited non-zero; what is still outdated decides"
+
+if ! mise outdated --json >/dev/null 2>&1; then
+  finish FAILED "mise cannot list its tools"
+fi
+left=$(outdated)
+while read -r name versions; do
+  [ -n "$name" ] || continue
+  if is_language "$name"; then
+    echo "available, not installed (language): $name $versions"
+  else
+    echo "FAILED, still outdated: $name $versions"
+    failed="$failed $name"
+  fi
+done <<EOF
+$left
+EOF
+
+[ -z "$failed" ] || finish FAILED "could not update: $(echo "$failed" | xargs)"
+finish OK
