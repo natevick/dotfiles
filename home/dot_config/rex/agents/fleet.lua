@@ -59,10 +59,34 @@ local function reply(args)
   return { sent = true }
 end
 
+local function owner_of(block_id)
+  for _, session in ipairs(assert(rex.call("session.list")).sessions or {}) do
+    local sid = session.session_id
+    if rex.session.attach{ session_id = sid } then
+      for _, block in ipairs((rex.session.list_blocks{ session_id = sid } or {}).blocks or {}) do
+        if block.block_id == block_id then
+          return rex.block.call(block.creator_name, "size", { session_id = sid, block_id = block_id }).owner
+        end
+      end
+    end
+  end
+end
+
+local function show(args)
+  local client = owner_of(args.board_id)
+  if not client then return nil, "no Rex app owns this board" end
+  return rex.client.perform{
+    client_id = client,
+    action = "session.select",
+    args = { session_id = args.session_id, window_id = args.window_id },
+  }
+end
+
 local function focus(args)
   assert(rex.session.attach{ session_id = args.session_id })
   assert(rex.session.focus_block{ session_id = args.session_id, block_id = args.block_id })
-  return { focused = true }
+  local shown, why = show(args)
+  return { shown = shown ~= nil, why = why }
 end
 
 local verbs = { scan = scan, reply = reply, focus = focus }

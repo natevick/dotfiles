@@ -78,13 +78,19 @@ end
 function Board:go()
   local pane = self:current()
   if not pane then return end
-  local ok, err = fleet{ verb = "focus", session_id = pane.session_id, block_id = pane.block_id }
-  if not ok then
+  local result, err = fleet{
+    verb = "focus",
+    board_id = self.id,
+    session_id = pane.session_id,
+    window_id = pane.window_id,
+    block_id = pane.block_id,
+  }
+  if not result then
     self.notice = err
+  elseif not result.shown then
+    self.notice = "Focused in session " .. clean(pane.session) .. ", but the app didn't switch: " .. clean(result.why)
   else
-    local switched = pcall(rex.client.queue, "session.select",
-      { session_id = pane.session_id, window_id = pane.window_id })
-    self.notice = not switched and ("Focused in session " .. clean(pane.session) .. ".") or nil
+    self.notice = nil
   end
   self:redraw()
 end
