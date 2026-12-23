@@ -2,6 +2,7 @@
 set -u
 PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:/opt/homebrew/bin:$PATH"
 export PATH
+log="${TOOL_UPDATE_LOG:-/tmp/tool-update.log}"
 languages="ruby node bun python go rust erlang elixir zig"
 
 is_language() { case " $languages " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
@@ -11,7 +12,7 @@ outdated() { mise outdated --json 2>/dev/null | jq -r '.[] | "\(.name) \(.curren
 finish() {
   echo "--- tool-update $1"
   [ "$1" = FAILED ] || exit 0
-  osascript -e "display notification \"$2 — see /tmp/tool-update.log\" with title \"tool-update\"" 2>/dev/null
+  osascript -e "display notification \"$2 — see $log\" with title \"tool-update\"" 2>/dev/null
   exit 1
 }
 

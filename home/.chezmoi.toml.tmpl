@@ -8,15 +8,19 @@
 {{- end -}}
 {{- /* Identity prompts (defaults make --promptDefaults non-interactive) */ -}}
 {{- $name := promptStringOnce . "name" "Full name for git" "Nate Vick" -}}
-{{- $email := promptStringOnce . "email" "Email for git" "nate@vick.codes" -}}
+{{- $email := promptStringOnce . "email" "Email for git" (env "DOTFILES_EMAIL" | default "nate@vick.codes") -}}
+{{- $limited := promptBoolOnce . "limited" "Limited dev account (no 1Password, admin rights or pushing)" (ne (env "DOTFILES_LIMITED") "") -}}
+{{- if $limited -}}
+{{-   $container = false -}}
+{{- end -}}
 {{- /* Containers are always headless; otherwise ask once */ -}}
-{{- $headless := $container -}}
-{{- if not $container -}}
+{{- $headless := or $container $limited -}}
+{{- if not $headless -}}
 {{-   $headless = promptBoolOnce . "headless" "Headless machine (server, no GUI)" false -}}
 {{- end -}}
 {{- /* Agent-owned account (e.g. Norm): ~/.claude is the agent's own brain — never manage it */ -}}
 {{- $agent := false -}}
-{{- if not $container -}}
+{{- if not (or $container $limited) -}}
 {{-   $agent = promptBoolOnce . "agent" "Agent-owned account (leave ~/.claude unmanaged)" false -}}
 {{- end -}}
 
@@ -30,3 +34,4 @@ sourceDir = {{ .chezmoi.workingTree | quote }}
     headless = {{ $headless }}
     container = {{ $container }}
     agent = {{ $agent }}
+    limited = {{ $limited }}

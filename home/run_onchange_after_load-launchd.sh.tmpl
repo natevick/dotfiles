@@ -1,4 +1,4 @@
-{{ if eq .chezmoi.os "darwin" -}}
+{{ if and (eq .chezmoi.os "darwin") (not .limited) -}}
 #!/bin/sh
 # (Re)loads launchd agents when their plists change.
 # plist hash: {{ include "Library/LaunchAgents/com.natevick.claude-memory-backup.plist.tmpl" | sha256sum }} {{ include "Library/LaunchAgents/com.natevick.repo-sync.plist.tmpl" | sha256sum }} {{ include "Library/LaunchAgents/com.natevick.tool-update.plist.tmpl" | sha256sum }}

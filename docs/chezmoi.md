@@ -29,6 +29,27 @@ Two auto-detected dimensions + one prompt, set at `chezmoi init` in `home/.chezm
 - `.chezmoi.os` — darwin vs linux (brew paths, editor, clipboard).
 - `.container` — auto-true when `/.dockerenv` or `$CODESPACES`/`$REMOTE_CONTAINERS`/`$DEVCONTAINER`. Containers get the lean toolset (`{{ if not .container }}` gates in the mise tomls) and are always headless.
 - `.headless` — prompted once; forces vim, skips GUI bits.
+- `.limited` — prompted once, or `DOTFILES_LIMITED=1`; see below.
+
+A new setting also needs a default in `home/.chezmoidata.toml`. Other machines apply this repo before anyone runs `chezmoi init` on them again, and a template that reads a missing key fails the whole apply.
+
+## Limited accounts
+
+`limited` is for an account you develop in but don't trust with credentials: a second, non-admin user on a Mac, or a cloud machine. It keeps the shell, the mise tools, the AI CLIs and the Claude settings, and changes only this:
+
+| Part | In a limited account |
+|---|---|
+| 1Password | no `op`, no SSH agent config, commits not signed |
+| Pushing | no `dotfiles-sync` or memory backup; dotfiles are pull-only |
+| Admin rights | nothing from Homebrew; `gh` and the devcontainer CLI come from mise |
+| Desktop | always `headless`; no AeroSpace, fonts, cmux or Rex CLI |
+| Updates | no launchd or systemd; the first interactive shell of the day runs `repo-sync` and `tool-update` in the background, log in `~/.cache/zsh/daily-update.log` |
+| Claude | claude.ai connectors are off (`ENABLE_CLAUDEAI_MCP_SERVERS=false`) |
+| [the-broker](https://github.com/natevick/the-broker) | `BROKER_SOCKET` is set where a broker socket exists |
+
+The last two live in `home/dot_config/zsh/limited.zsh`, which only limited accounts get. They are defaults, not a boundary: anything running in the account can change them. What protects your credentials is that they aren't in the account.
+
+`limited` wins over container detection, because a cloud machine you work in is often a container and still needs the full toolset. `tests/test-limited-profile.sh` checks the profile; add `--installed` inside a limited account to check the real install.
 
 ## Automation
 

@@ -2,7 +2,7 @@
      installed: without the key, gpgsign makes every commit fail (Linux hosts,
      containers, agent accounts, CI). Checks the app rather than the agent socket
      so a stopped 1Password doesn't change the rendered file. */ -}}
-{{- $sign := and (eq .chezmoi.os "darwin") (not .agent) (stat "/Applications/1Password.app") -}}
+{{- $sign := and (eq .chezmoi.os "darwin") (not .agent) (not .limited) (stat "/Applications/1Password.app") -}}
 [user]
 	name = {{ .name }}
 	email = {{ .email }}
@@ -26,7 +26,7 @@
      dirs only), so a bare `gh` is "command not found" during `brew update` and
      private taps fail to fetch. */ -}}
 {{- $gh := "gh" }}
-{{- if eq .chezmoi.os "darwin" }}
+{{- if and (eq .chezmoi.os "darwin") (not .limited) }}
 {{-   $gh = ternary "/opt/homebrew/bin/gh" "/usr/local/bin/gh" (eq .chezmoi.arch "arm64") }}
 {{- end }}
 [credential "https://github.com"]

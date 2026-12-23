@@ -15,7 +15,25 @@ Library
 Library/**
 .config/zsh/functions/devcontainer
 .local/bin/dotfiles-hourly-sync
+{{ if not .limited }}
 .local/bin/tool-update
+{{ end }}
+{{ end }}
+
+{{ if .limited }}
+Library
+Library/**
+.config/cmux
+.config/cmux/**
+.config/systemd
+.config/systemd/**
+.local/bin/claude-memory-backup
+.local/bin/dotfiles-hourly-sync
+.local/bin/dotfiles-sync
+.local/bin/rex
+.ssh/config
+{{ else }}
+.config/zsh/limited.zsh
 {{ end }}
 
 # systemd user units are Linux-only; agent accounts schedule their own work

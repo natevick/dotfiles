@@ -1,4 +1,4 @@
-{{ if and (eq .chezmoi.os "linux") (not .agent) (not .container) -}}
+{{ if and (eq .chezmoi.os "linux") (not .agent) (not .container) (not .limited) -}}
 #!/bin/sh
 # (Re)enables systemd user timers when their units change.
 # units hash: {{ include "dot_config/systemd/user/claude-memory-backup.service" | sha256sum }} {{ include "dot_config/systemd/user/claude-memory-backup.timer" | sha256sum }} {{ include "dot_config/systemd/user/repo-sync.service" | sha256sum }} {{ include "dot_config/systemd/user/repo-sync.timer" | sha256sum }}

@@ -134,7 +134,7 @@ bindkey '^[[B' down-line-or-beginning-search; bindkey '^[OB' down-line-or-beginn
   local today; strftime -s today '%Y%m%d' "$EPOCHSECONDS"
   if [[ "$(<"$dc.stamp")" != "$today" ]] 2>/dev/null; then
     print "$today" >| "$dc.stamp" 2>/dev/null
-    command -v chezmoi &>/dev/null && ( chezmoi status 2>/dev/null >| "$dc.out.tmp" && mv "$dc.out.tmp" "$dc.out" ) &>/dev/null &!
+    command -v chezmoi &>/dev/null && ( {{ if .limited }}{ repo-sync; TOOL_UPDATE_LOG="${dc:h}/daily-update.log" tool-update } &>| "${dc:h}/daily-update.log"; {{ end }}chezmoi status 2>/dev/null >| "$dc.out.tmp" && mv "$dc.out.tmp" "$dc.out" ) &>/dev/null &!
   fi
 }
 
