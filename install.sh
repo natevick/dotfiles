@@ -21,3 +21,6 @@ fi
 echo "==> Applying dotfiles from $REPO_DIR"
 # shellcheck disable=SC2086
 "$CHEZMOI" init --apply --source "$REPO_DIR" $EXTRA
+
+echo "==> Applying what needed the tools that were just installed"
+"$CHEZMOI" apply

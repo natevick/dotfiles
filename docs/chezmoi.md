@@ -41,7 +41,7 @@ Two auto-detected dimensions + one prompt, set at `chezmoi init` in `home/.chezm
 ## Traps
 
 - **Keys in `home/dot_claude/modify_settings.json` are chezmoi-owned.** Change them in this repo, not the Claude Code UI — a UI change to one of those keys is reverted on the next apply. Everything else in `~/.claude/settings.json` is left alone by the merge.
-- The Claude statusline needs `jq`; it's in the mise cli-tools list for that reason.
+- The Claude statusline needs `jq`; it's in the mise cli-tools list for that reason. `modify_settings.json` needs it too and does nothing without it, so `install.sh` applies a second time once the tools are there.
 - `~/.gitignore_global` is the global git ignore (`core.excludesfile`). Git's default `~/.config/git/ignore` is unused here — don't add to it.
 - CI (`.github/workflows/ci.yml`) runs `install.sh` in a throwaway Ubuntu container as the acceptance gate: non-interactive bootstrap must land a working shell. Keep it green.
 - Weekly cross-OS validation (`.github/workflows/weekly.yml`, Mondays + manual dispatch): full workstation-profile install on real macOS and Ubuntu runners; `scripts/shell-manifest.zsh` emits the shell contract (tools, aliases, fzf wiring, history opts) and the run fails if the two OSes diverge. Per-OS-by-design items (EDITOR, clipboard aliases, PATH) are excluded from the manifest.
