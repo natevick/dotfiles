@@ -16,6 +16,7 @@ Managed by chezmoi (`~/.local/share/chezmoi` → `home/dot_claude/AGENTS.md`; `~
 ## Environment
 
 - Editor is vim. CLI tools come from mise. Dotfiles are chezmoi-managed at `~/.local/share/chezmoi`.
+- Browser is Cra, the macOS default. Open links with `rex open URL` and local files with `open FILE`; never launch Google Chrome by name.
 - Before editing a config file in `$HOME`, check `chezmoi managed` — managed files are edited in the repo then `chezmoi apply`d, never in place (in-place edits create drift and get silently reverted).
 - Detect the Ruby version manager before running Ruby commands.
 - The `norm` account on norm-open-claw belongs to Norm (Nate's AI agent) — never touch its `~/.claude`.
