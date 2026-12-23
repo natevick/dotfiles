@@ -27,14 +27,19 @@ ripgrep = "latest"
 node = "24"
 helix = "latest"
 bottom = "latest"    # `btm` — lighter, narrow-friendly
+{{- if .limited }}
+gh = "latest"
+"npm:@devcontainers/cli" = "latest"
+{{- else }}
 op = "latest"
+{{- end }}
 {{- if eq .chezmoi.os "linux" }}
 "npm:@endevco/aube" = { version = "latest", npm_args = "--ignore-scripts=false" }   # aube — our Node package manager (jdx, same author as mise); its preinstall fetches the arch-specific binary
 "github:aristocratos/btop" = "latest"   # btop via github backend (aqua asset-match is broken, ubi deprecated); Linux release binaries only
 {{- end }}
 {{- end }}
 
-{{- if and (eq .chezmoi.os "darwin") (not .container) }}
+{{- if and (eq .chezmoi.os "darwin") (not .container) (not .limited) }}
 
 # Homebrew bottles that mise installs itself via `mise bootstrap packages apply`
 # (run_onchange_after_install-tools.sh). They land in the real /opt/homebrew prefix with a

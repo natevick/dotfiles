@@ -68,10 +68,30 @@ jobs:
           "$HOME/.local/bin/chezmoi" data | grep -q '"container": true'
           zsh -i -c 'command -v starship && command -v fzf && command -v zoxide && command -v jq'
 
+  limited:
+    runs-on: ubuntu-latest
+    container: ubuntu:24.04
+    steps:
+      - name: Install base packages
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends curl git zsh ca-certificates xz-utils unzip
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Bootstrap as a user without sudo
+        run: |
+          useradd -m -s /usr/bin/zsh dev
+          cp -R . /home/dev/dotfiles
+          chown -R dev:dev /home/dev/dotfiles
+          runuser -u dev -- env HOME=/home/dev DOTFILES_LIMITED=1 /home/dev/dotfiles/install.sh
+      - name: Limited profile checks
+        run: runuser -u dev -- env HOME=/home/dev PATH="/home/dev/.local/bin:$PATH" /home/dev/dotfiles/tests/test-limited-profile.sh --installed
+
   # On failure, hand the context to the norm-webhooks server (tailnet-only) so it can
   # attempt an auto-fix. Runs only when a needed job failed; needs no secrets in this file.
   report-failure:
-    needs: [shellcheck, tests, bootstrap]
+    needs: [shellcheck, tests, bootstrap, limited]
     if: failure()
     runs-on: ubuntu-latest
     permissions:

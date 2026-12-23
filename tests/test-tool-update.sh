@@ -39,6 +39,11 @@ check "a noisy exit code with nothing left outdated is fine" "$RC $(note)" "0 no
 mise 1 0 "echo '{}'"; run
 check "mise failing to update itself is a failure" "$RC $(grep -c 'could not update: mise ' "$TMP/note")" "1 1"
 
+mise 0 0 "echo '{}'"; stub rex-server-update 'exit 1'; run
+check "a failed Rex server update is a failure" "$RC $(grep -c 'could not update: rex ' "$TMP/note")" "1 1"
+stub rex-server-update 'exit 0'; run
+check "a Rex server update that works is not" "$RC $(note)" "0 none"
+
 mise 0 0 "exit 1"; run
 check "mise that cannot list its tools is a failure, not all current" "$RC $(grep -c 'cannot list' "$TMP/note")" "1 1"
 

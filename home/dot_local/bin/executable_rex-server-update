@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+[ ! -e /usr/lib/systemd/user/rex.socket ] || exit 0
+XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+export XDG_RUNTIME_DIR
+installer=$(mktemp)
+trap 'rm -f "$installer"' EXIT
+curl -fsSL https://pkgs.superlogical.com/rex/install.sh -o "$installer"
+sh "$installer" --user

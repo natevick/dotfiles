@@ -20,6 +20,25 @@ so only lands correctly when run from `$HOME`.
 Point your dotfiles setting at `github.com/natevick/dotfiles`; it runs
 `install.sh`, which bootstraps non-interactively.
 
+## Limited dev account or cloud machine
+
+For an account you develop in but don't trust with credentials: a second, non-admin user on a Mac,
+or a cloud environment. It gets the full shell, tools and Claude Code, and none of the parts that
+need 1Password, admin rights, a desktop or push access.
+
+```sh
+git clone https://github.com/natevick/dotfiles.git ~/.local/share/chezmoi
+DOTFILES_LIMITED=1 DOTFILES_EMAIL=you@example.com ~/.local/share/chezmoi/install.sh
+```
+
+With a terminal attached it asks for the name and email, and the variables only set the defaults.
+The machine needs `zsh`, `git`, `curl`, `unzip` and `xz`, plus `vim` and `tmux`, because the
+account can't install those itself. See "Limited accounts" in `docs/chezmoi.md`.
+
+On Linux it also installs the Rex server for the account, so you can work there from the Rex app over
+SSH: `rex hosts add LABEL ssh://USER@HOST`. An admin has to run `sudo loginctl enable-linger USER` once
+if the installer says it couldn't; without it, logging out stops the server and its sessions.
+
 ## Shell tools & aliases
 
 Modern CLI tools are installed via [mise](https://mise.jdx.dev) (`~/.config/mise/conf.d/cli-tools.toml`):

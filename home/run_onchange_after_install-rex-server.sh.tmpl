@@ -1,0 +1,4 @@
+{{ if and .limited (eq .chezmoi.os "linux") -}}
+#!/bin/sh
+"$HOME/.local/bin/rex-server-update" || echo "!!! Rex server setup did not finish; the daily update tries again" >&2
+{{ end -}}

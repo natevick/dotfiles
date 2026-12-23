@@ -29,6 +29,30 @@ Two auto-detected dimensions + one prompt, set at `chezmoi init` in `home/.chezm
 - `.chezmoi.os` — darwin vs linux (brew paths, editor, clipboard).
 - `.container` — auto-true when `/.dockerenv` or `$CODESPACES`/`$REMOTE_CONTAINERS`/`$DEVCONTAINER`. Containers get the lean toolset (`{{ if not .container }}` gates in the mise tomls) and are always headless.
 - `.headless` — prompted once; forces vim, skips GUI bits.
+- `.limited` — prompted once, or `DOTFILES_LIMITED=1`; see below.
+
+A new setting also needs a default in `home/.chezmoidata.toml`. Other machines apply this repo before anyone runs `chezmoi init` on them again, and a template that reads a missing key fails the whole apply.
+
+## Limited accounts
+
+`limited` is for an account you develop in but don't trust with credentials: a second, non-admin user on a Mac, or a cloud machine. It keeps the shell, the mise tools, the AI CLIs and the Claude settings, and changes only this:
+
+| Part | In a limited account |
+|---|---|
+| 1Password | no `op`, no SSH agent config, commits not signed |
+| Pushing | no `dotfiles-sync` or memory backup; dotfiles are pull-only |
+| Admin rights | nothing from Homebrew; `gh` and the devcontainer CLI come from mise |
+| Desktop | always `headless`; no AeroSpace, fonts or cmux |
+| Rex | on Linux, the server, so you can work there from the Rex app; on a Mac, nothing, because the server is part of the app |
+| Updates | none of the launchd or systemd timers; the first interactive shell of the day runs `repo-sync` and `tool-update` in the background, log in `~/.cache/zsh/daily-update.log` |
+| Claude | claude.ai connectors are off (`ENABLE_CLAUDEAI_MCP_SERVERS=false`) |
+| [the-broker](https://github.com/natevick/the-broker) | `BROKER_SOCKET` is set where a broker socket exists |
+
+`rex-server-update` installs and updates the Rex server with Rex's own script. It needs no admin rights, picks the build for the machine, and leaves the server alone where the Rex package is installed. It runs on the first apply and then with `tool-update`. An update doesn't end running sessions.
+
+The `limited.zsh` settings live in `home/dot_config/zsh/limited.zsh`, which only limited accounts get. They are defaults, not a boundary: anything running in the account can change them. What protects your credentials is that they aren't in the account.
+
+`limited` wins over container detection, because a cloud machine you work in is often a container and still needs the full toolset. `tests/test-limited-profile.sh` checks the profile; add `--installed` inside a limited account to check the real install.
 
 ## Automation
 
@@ -41,7 +65,7 @@ Two auto-detected dimensions + one prompt, set at `chezmoi init` in `home/.chezm
 ## Traps
 
 - **Keys in `home/dot_claude/modify_settings.json` are chezmoi-owned.** Change them in this repo, not the Claude Code UI — a UI change to one of those keys is reverted on the next apply. Everything else in `~/.claude/settings.json` is left alone by the merge.
-- The Claude statusline needs `jq`; it's in the mise cli-tools list for that reason.
+- The Claude statusline needs `jq`; it's in the mise cli-tools list for that reason. `modify_settings.json` needs it too and does nothing without it, so `install.sh` applies a second time once the tools are there.
 - `~/.gitignore_global` is the global git ignore (`core.excludesfile`). Git's default `~/.config/git/ignore` is unused here — don't add to it.
 - CI (`.github/workflows/ci.yml`) runs `install.sh` in a throwaway Ubuntu container as the acceptance gate: non-interactive bootstrap must land a working shell. Keep it green.
 - Weekly cross-OS validation (`.github/workflows/weekly.yml`, Mondays + manual dispatch): full workstation-profile install on real macOS and Ubuntu runners; `scripts/shell-manifest.zsh` emits the shell contract (tools, aliases, fzf wiring, history opts) and the run fails if the two OSes diverge. Per-OS-by-design items (EDITOR, clipboard aliases, PATH) are excluded from the manifest.
