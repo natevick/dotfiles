@@ -46,6 +46,7 @@ A new setting also needs a default in `home/.chezmoidata.toml`. Other machines a
 | Rex | on Linux, the server, so you can work there from the Rex app; on a Mac, nothing, because the server is part of the app |
 | Updates | none of the launchd or systemd timers; the first interactive shell of the day runs `repo-sync` and `tool-update` in the background, log in `~/.cache/zsh/daily-update.log` |
 | Claude | claude.ai connectors are off (`ENABLE_CLAUDEAI_MCP_SERVERS=false`) |
+| Entered with `sudo -iu` | your own `PATH` folders and SSH agent address are dropped; with a private home folder the account can't open them anyway |
 | [the-broker](https://github.com/natevick/the-broker) | `BROKER_SOCKET` is set where a broker socket exists |
 
 `rex-server-update` installs and updates the Rex server with Rex's own script. It needs no admin rights, picks the build for the machine, and leaves the server alone where the Rex package is installed. It runs on the first apply and then with `tool-update`. An update doesn't end running sessions.
