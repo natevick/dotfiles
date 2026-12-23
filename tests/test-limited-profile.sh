@@ -30,7 +30,7 @@ check "it stays on when set up again without the variable" "$(cm limited execute
 echo "left out of a limited account"
 managed="$(cm limited managed --include=files,symlinks)"
 for path in Library/LaunchAgents .config/systemd .config/cmux .aerospace.toml .ssh/config .claude/skills/use-spark \
-  .local/bin/claude-memory-backup .local/bin/dotfiles-hourly-sync .local/bin/dotfiles-sync .local/bin/rex .local/bin/git .local/bin/gh; do
+  .local/bin/claude-memory-backup .local/bin/dotfiles-hourly-sync .local/bin/dotfiles-sync .local/bin/github-pat-install .local/bin/rex .local/bin/git .local/bin/gh; do
   check "$path" "$(has "^${path//./\\.}(/|\$)" "$managed")" no
 done
 for f in run_onchange_after_load-launchd.sh.tmpl run_onchange_after_enable-systemd-timers.sh.tmpl \

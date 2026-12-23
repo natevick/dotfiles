@@ -30,6 +30,7 @@ Library/**
 .local/bin/claude-memory-backup
 .local/bin/dotfiles-hourly-sync
 .local/bin/dotfiles-sync
+.local/bin/github-pat-install
 .local/bin/rex
 .ssh/config
 {{ else }}
