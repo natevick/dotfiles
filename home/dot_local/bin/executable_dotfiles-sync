@@ -56,7 +56,15 @@ problem() {
 capture_chezmoi_drift() {
   command -v chezmoi >/dev/null 2>&1 || { problem "chezmoi not on PATH — drift not checked"; return; }
   command -v jq >/dev/null 2>&1 || { problem "jq not on PATH — drift not checked"; return; }
-  status=$(chezmoi status 2>&1) || { problem "chezmoi status failed: $status"; return; }
+  status=$(chezmoi status 2>"$CHEZMOI_ERR") || { problem "chezmoi status failed: $(cat "$CHEZMOI_ERR")"; return; }
+
+  while IFS= read -r warning; do
+    case "$warning" in
+      "") ;;
+      *"config file template has changed"*) problem "chezmoi: config file template changed — run 'chezmoi init'" ;;
+      *) log "$warning" ;;
+    esac
+  done <"$CHEZMOI_ERR"
 
   # Column 1 = target changed since chezmoi last wrote it, i.e. a local edit.
   printf '%s\n' "$status" | while IFS= read -r line; do
@@ -185,7 +193,8 @@ $(git -C "$dir" log --reverse --format='- %s' "$upstream..HEAD")"
 }
 
 DRIFT_OUT=$(mktemp)
-trap 'rm -f "$DRIFT_OUT"' EXIT
+CHEZMOI_ERR=$(mktemp)
+trap 'rm -f "$DRIFT_OUT" "$CHEZMOI_ERR"' EXIT
 
 log "--- dotfiles-sync start"
 capture_chezmoi_drift # before the repo loop, so captured files ride this run's commit
