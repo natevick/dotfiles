@@ -43,6 +43,8 @@ echo "kept in a limited account"
 for path in .zshrc .zshenv .gitconfig .claude/AGENTS.md .claude/settings.json .config/zsh/limited.zsh .local/bin/repo-sync .local/bin/tool-update; do
   check "$path" "$(has "^${path//./\\.}\$" "$managed")" yes
 done
+linux=$([ "$(uname)" = Linux ] && echo yes || echo no)
+check "the Rex server on Linux, not on a Mac" "$(has '^.local/bin/rex-server-update$' "$managed") $(has rex-server-update "$(script limited run_onchange_after_install-rex-server.sh.tmpl)")" "$linux $linux"
 check "Claude Code is installed" "$(has 'claude.ai/install.sh' "$(script limited run_onchange_after_install-ai-clis.sh.tmpl)")" yes
 
 echo "contents"
@@ -56,6 +58,7 @@ check "gh and the devcontainer CLI" "$(has '^gh =' "$tools") $(has 'devcontainer
 check "updates run from the shell" "$(has 'repo-sync; .*tool-update' "$(cm limited cat "$TMP/limited/.zshrc")")" yes
 
 echo "a normal account is unchanged"
+check "no Rex server install" "$(has 'rex-server-update' "$(cm normal managed)")$(script normal run_onchange_after_install-rex-server.sh.tmpl | tr -d '[:space:]')" no
 check "no limited.zsh" "$(has 'limited\.zsh' "$(cm normal managed)")" no
 check "no updates from the shell" "$(has 'repo-sync' "$(cm normal cat "$TMP/normal/.zshrc")")" no
 check "keeps the 1Password CLI" "$(has '^op =' "$(cm older cat "$TMP/older/.config/mise/conf.d/cli-tools.toml")")" yes
@@ -70,6 +73,9 @@ if [ "${1:-}" = "--installed" ]; then
   for tool in mise node gh claude devcontainer starship fzf jq rg fd bat; do
     check "$tool runs" "$(zsh -c "$tool --version" >/dev/null 2>&1 && echo yes || echo no)" yes
   done
+  if [ "$linux" = yes ]; then
+    check "the Rex server answers" "$(zsh -c 'rex ls && rex server status' 2>&1 | grep -c '^version: ')" 1
+  fi
   check "claude.ai connectors are off" "$(zsh -c 'echo $ENABLE_CLAUDEAI_MCP_SERVERS')" false
   log="$TMP/daily/zsh/daily-update.log"; done_line='^--- tool-update (OK|FAILED|skipped)'
   XDG_CACHE_HOME="$TMP/daily" zsh -i -c true >/dev/null 2>&1

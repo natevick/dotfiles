@@ -36,6 +36,9 @@ Library/**
 {{ else }}
 .config/zsh/limited.zsh
 {{ end }}
+{{ if not (and .limited (eq .chezmoi.os "linux")) }}
+.local/bin/rex-server-update
+{{ end }}
 
 # systemd user units are Linux-only; agent accounts schedule their own work
 {{ if or (ne .chezmoi.os "linux") .agent .container }}

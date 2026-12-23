@@ -35,6 +35,10 @@ With a terminal attached it asks for the name and email, and the variables only 
 The machine needs `zsh`, `git`, `curl`, `unzip` and `xz`, plus `vim` and `tmux`, because the
 account can't install those itself. See "Limited accounts" in `docs/chezmoi.md`.
 
+On Linux it also installs the Rex server for the account, so you can work there from the Rex app over
+SSH: `rex hosts add LABEL ssh://USER@HOST`. An admin has to run `sudo loginctl enable-linger USER` once
+if the installer says it couldn't; without it, logging out stops the server and its sessions.
+
 ## Shell tools & aliases
 
 Modern CLI tools are installed via [mise](https://mise.jdx.dev) (`~/.config/mise/conf.d/cli-tools.toml`):

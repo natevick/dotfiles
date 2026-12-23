@@ -28,6 +28,10 @@ done
 failed=""
 mise self-update -y || failed="mise"
 
+if command -v rex-server-update >/dev/null 2>&1; then
+  rex-server-update || failed="$failed rex"
+fi
+
 set --
 for language in $languages; do set -- "$@" -x "$language"; done
 mise upgrade -y "$@" || echo "mise upgrade exited non-zero; what is still outdated decides"
