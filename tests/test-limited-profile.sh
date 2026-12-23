@@ -57,6 +57,12 @@ check "no Homebrew packages" "$(has 'bootstrap.packages]$' "$tools")" no
 check "gh and the devcontainer CLI" "$(has '^gh =' "$tools") $(has 'devcontainers/cli' "$tools")" "yes yes"
 check "updates run from the shell" "$(has 'repo-sync; .*tool-update' "$(cm limited cat "$TMP/limited/.zshrc")")" yes
 
+echo "entered with sudo from another account"
+enter() { env -i HOME=/home/dev SUDO_HOME="$1" SSH_AUTH_SOCK="$2" PATH=/home/me/bin:/home/dev/bin:/home/meg/bin:/usr/bin:/bin zsh -fc "source '$REPO/home/dot_config/zsh/limited.zsh'; echo \$PATH \${SSH_AUTH_SOCK-gone}"; }
+check "that account's folders and SSH agent are dropped" "$(enter /home/me /home/me/agent.sock)" "/home/dev/bin:/home/meg/bin:/usr/bin:/bin gone"
+check "an agent it can use stays" "$(enter /home/me "$TMP")" "/home/dev/bin:/home/meg/bin:/usr/bin:/bin $TMP"
+check "nothing is dropped without sudo" "$(enter '' "$TMP")" "/home/me/bin:/home/dev/bin:/home/meg/bin:/usr/bin:/bin $TMP"
+
 echo "a normal account is unchanged"
 check "no Rex server install" "$(has 'rex-server-update' "$(cm normal managed)")$(script normal run_onchange_after_install-rex-server.sh.tmpl | tr -d '[:space:]')" no
 check "no limited.zsh" "$(has 'limited\.zsh' "$(cm normal managed)")" no
