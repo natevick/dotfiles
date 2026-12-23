@@ -76,7 +76,7 @@ if [ "${1:-}" = "--installed" ]; then
   mkdir -p "$TMP/cache/zsh"; date +%Y%m%d > "$TMP/cache/zsh/chezmoi-drift.stamp"
   out="$(XDG_CACHE_HOME="$TMP/cache" zsh -i -c 'echo SHELL_OK' 2>&1)"
   check "the shell starts cleanly" "$(has SHELL_OK "$out") $(has 'command not found|no such file|parse error' "$out")" "yes no"
-  for tool in mise node gh claude devcontainer starship fzf jq rg fd bat; do
+  for tool in mise node gh aws claude devcontainer starship fzf jq rg fd bat; do
     check "$tool runs" "$(zsh -c "$tool --version" >/dev/null 2>&1 && echo yes || echo no)" yes
   done
   if [ "$linux" = yes ]; then
