@@ -24,6 +24,12 @@ repos:
         entry: shellcheck --shell=bash
         language: system
         files: '(^|/)modify_[^/]+$'
+      - id: arbitre
+        name: arbitre (GitHub Actions lint)
+        entry: arbitre
+        language: system
+        types: [yaml]
+        files: '^\.github/(workflows/|actions/.*action\.ya?ml$|dependabot\.ya?ml$)'
       - id: gitleaks
         name: gitleaks (staged secrets scan)
         entry: gitleaks git --pre-commit --redact --staged --verbose
