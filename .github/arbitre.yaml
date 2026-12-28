@@ -1,0 +1,4 @@
+# https://arbitre.jdx.dev/config
+rules:
+  # CI tests a bootstrap on current ubuntu:24.04, and nothing here would bump a digest.
+  unpinned-images: off

@@ -5,11 +5,33 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
 jobs:
+  # Pinned in mise.toml, so CI, the pre-commit hook and a local run use one version.
+  arbitre:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
+        with:
+          install_args: arbitre
+      - name: Lint workflows, actions and dependabot.yml
+        run: arbitre --format github
+
   shellcheck:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # *.tmpl scripts contain Go template syntax and can't be shellchecked raw
       - name: shellcheck plain shell scripts
         run: |
@@ -28,8 +50,9 @@ jobs:
   # not parse is a record that is not there. See tests/test-norm-audit.sh.
   tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Audit-record encoding
         run: ./tests/test-norm-audit.sh
       - name: Nightly tool update
@@ -45,6 +68,7 @@ jobs:
   # repo non-interactively via install.sh and lands a working shell.
   bootstrap:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     container: ubuntu:24.04
     env:
       DEVCONTAINER: "1" # deterministic container-profile detection
@@ -53,7 +77,7 @@ jobs:
         run: |
           apt-get update
           apt-get install -y --no-install-recommends curl git zsh ca-certificates xz-utils unzip
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Bootstrap via install.sh
         run: ./install.sh
       - name: Shell boots cleanly
@@ -72,13 +96,14 @@ jobs:
 
   limited:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     container: ubuntu:24.04
     steps:
       - name: Install base packages
         run: |
           apt-get update
           apt-get install -y --no-install-recommends curl git zsh ca-certificates xz-utils unzip
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Bootstrap as a user without sudo
@@ -93,14 +118,15 @@ jobs:
   # On failure, hand the context to the norm-webhooks server (tailnet-only) so it can
   # attempt an auto-fix. Runs only when a needed job failed; needs no secrets in this file.
   report-failure:
-    needs: [shellcheck, tests, bootstrap, limited]
+    needs: [arbitre, shellcheck, tests, bootstrap, limited]
     if: failure()
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
       actions: read # gh run view --log-failed
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/report-ci-failure
         with:
           tailscale-oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}

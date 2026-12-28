@@ -5,3 +5,4 @@ python = "3.13"
 pre-commit = "latest"
 shellcheck = "latest"
 gitleaks = "latest"
+arbitre = "3.2.0" # also what CI runs
