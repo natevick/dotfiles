@@ -53,6 +53,10 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Deliberate failure to test CI alerts
+        run: |
+          echo "This failure is intentional. It tests that CI failure alerts arrive. There is nothing to fix."
+          exit 1
       - name: Audit-record encoding
         run: ./tests/test-norm-audit.sh
       - name: Nightly tool update
