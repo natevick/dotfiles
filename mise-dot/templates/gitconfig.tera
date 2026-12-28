@@ -1,0 +1,75 @@
+{#- Sign commits with the SSH key held in 1Password, only where 1Password is
+     installed: without the key, gpgsign makes every commit fail (Linux hosts,
+     containers, agent accounts, CI). Checks the app rather than the agent socket
+     so a stopped 1Password doesn't change the rendered file. #}
+{%- set sign = os() == "macos" and vars.profile == "personal" and "/Applications/1Password.app" is exists -%}
+[user]
+	name = {{ vars.name }}
+	email = {{ vars.email }}
+{%- if sign %}
+	signingkey = {{ vars.ssh_signing_key }}
+{%- endif %}
+[push]
+	default = simple
+[core]
+	excludesfile = ~/.gitignore_global
+	editor = vim
+	untrackedCache = true
+{%- if os() == "macos" %}
+	# Builtin file-watcher daemon (macOS/Windows only): `git status` in a 28k-file repo
+	# 206ms -> 61ms, which starship's git_status pays on every prompt.
+	fsmonitor = true
+{%- endif %}
+[init]
+	defaultBranch = main
+{#- Absolute path on macOS: Homebrew runs git with a stripped PATH (system
+     dirs only), so a bare `gh` is "command not found" during `brew update` and
+     private taps fail to fetch. #}
+{%- set gh = "gh" %}
+{%- if os() == "macos" and vars.profile != "limited" %}
+{%- if arch() == "arm64" %}{% set gh = "/opt/homebrew/bin/gh" %}{% else %}{% set gh = "/usr/local/bin/gh" %}{% endif %}
+{%- endif %}
+[credential "https://github.com"]
+	helper =
+	helper = !{{ gh }} auth git-credential
+[credential "https://gist.github.com"]
+	helper =
+	helper = !{{ gh }} auth git-credential
+{%- if vars.profile == "agent" %}
+# ── Agent hosts only: per-org fine-grained GitHub PATs ──────────────────────
+# An agent account holds one fine-grained PAT per GitHub org under
+# ~/.config/github-pats/<owner>; the helper picks one by lowercasing the owner
+# from the remote URL. Scope is enforced server-side by GitHub, so these tokens
+# are narrow enough to be ambient — no approval round-trip for a routine fetch.
+#
+# `helper =` resets the list accumulated above FIRST: for multi-valued keys git
+# APPENDS rather than replaces, so without the reset the `!gh auth
+# git-credential` helper would still be consulted ahead of this one. (On an
+# agent host gh is not logged in, so it only ever returned nothing.)
+#
+# useHttpPath is load-bearing — without it git omits `path=` from the credential
+# request and the helper has no owner to key a token on.
+#
+# Guarded on .agent because on a machine without the helper installed this would
+# break github.com authentication outright.
+[credential "https://github.com"]
+	helper =
+	helper = {{ env.HOME }}/.local/bin/git-credential-github-org
+	useHttpPath = true
+{%- endif %}
+[alias]
+	fixup = "!fn() { _FIXUP_COMMIT=`git log -n 50 --pretty=format:'%h %s' --no-merges | fzf | cut -c -7` && git commit -m \"fixup! ${_FIXUP_COMMIT}\" && GIT_EDITOR=true git rebase --autosquash -i ${_FIXUP_COMMIT}^; }; fn"
+[include]
+	path = ~/.gitconfig.local
+[includeIf "gitdir/i:~/Projects/personal/"]
+	path = ~/.gitconfig.personal
+{%- if sign %}
+[gpg]
+	format = ssh
+{#- Lets `git log --show-signature` and `%G?` check SSH signatures locally;
+     without it they report every signed commit as unsigned. #}
+[gpg "ssh"]
+	allowedSignersFile = ~/.config/git/allowed_signers
+[commit]
+	gpgsign = true
+{%- endif %}

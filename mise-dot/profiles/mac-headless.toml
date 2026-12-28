@@ -1,0 +1,6 @@
+# A Mac used as a server
+[vars]
+profile = "personal"
+
+[bootstrap]
+dotfile_groups = ["common", "claude", "personal", "updates", "mac"]

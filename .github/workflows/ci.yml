@@ -43,7 +43,7 @@ jobs:
           shopt -s extglob
           shellcheck home/dot_local/bin/!(symlink_*)
           shellcheck home/dot_local/lib/*.sh
-          shellcheck tests/*.sh
+          shellcheck tests/*.sh mise-dot/*.sh
           shellcheck --shell=bash home/dot_claude/modify_settings.json
 
   # The wrappers' audit records are the credential-use trail; a record that does
@@ -63,6 +63,92 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y --no-install-recommends zsh
           ./tests/test-zsh-aliases.sh
+
+  # Trial of `mise dot` as a chezmoi replacement: both have to produce the same home.
+  # Not in report-failure while it is a trial.
+  mise-parity:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
+        with:
+          install_args: chezmoi python
+      # The gitconfig template looks for 1Password, so a stand-in turns on commit signing.
+      - name: Stand in for 1Password
+        if: runner.os == 'macOS'
+        run: sudo mkdir -p /Applications/1Password.app
+      - name: Stand in for the Rex package
+        if: runner.os == 'Linux'
+        run: sudo mkdir -p /usr/lib/systemd/user && sudo touch /usr/lib/systemd/user/rex.socket
+      - name: chezmoi and mise deploy the same files
+        run: ./tests/test-mise-parity.sh
+      - name: Stand in for the Rex app
+        if: runner.os == 'macOS'
+        run: |
+          rex="/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS"
+          sudo mkdir -p "$rex" && sudo touch "$rex/rex"
+      - name: chezmoi and mise run the same setup commands
+        run: ./tests/test-mise-setup.sh
+      - name: A home can go from chezmoi to mise and back
+        run: ./tests/test-mise-switch.sh
+
+  # The same trial for real: mise-dot/install.sh on a machine with nothing on it.
+  mise-install:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { profile: container, user: root, tools: starship fzf zoxide jq }
+          - { profile: limited, user: dev, tools: mise node gh aws claude devcontainer starship fzf jq rg fd bat }
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container: ubuntu:24.04
+    env:
+      PROFILE: ${{ matrix.profile }}
+      RUN_AS: ${{ matrix.user }}
+      TOOLS: ${{ matrix.tools }}
+    steps:
+      - name: Install base packages
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends curl git zsh ca-certificates xz-utils unzip
+          id "$RUN_AS" >/dev/null 2>&1 || useradd -m -s /usr/bin/zsh "$RUN_AS"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install, twice, then check
+        shell: bash
+        run: |
+          home=$(getent passwd "$RUN_AS" | cut -d: -f6)
+          cp -R . "$home/.dotfiles"
+          chown -R "$RUN_AS" "$home/.dotfiles"
+          as() { runuser -u "$RUN_AS" -- env HOME="$home" PATH="$home/.local/bin:$PATH" "$@"; }
+          as "$home/.dotfiles/mise-dot/install.sh" "$PROFILE"
+          as "$home/.dotfiles/mise-dot/install.sh" "$PROFILE"
+          as "$home/.dotfiles/tests/check-mise-install.sh" "$TOOLS"
+
+  mise-install-mac:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install, twice, then check
+        run: |
+          ./mise-dot/install.sh mac --force-dotfiles
+          ./mise-dot/install.sh mac
+          ./tests/check-mise-install.sh "mise node aws claude starship fzf jq rg fd bat eza"
+          for l in claude-memory-backup repo-sync tool-update; do launchctl print "gui/$(id -u)/com.natevick.$l" >/dev/null; done
+          test -d /Applications/AeroSpace.app
+          find ~/Library/Fonts -name 'FiraCode*' | grep -q .
 
   # Acceptance gate from the migration design: a throwaway container applies the
   # repo non-interactively via install.sh and lands a working shell.

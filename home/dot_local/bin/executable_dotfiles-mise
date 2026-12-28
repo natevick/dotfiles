@@ -1,0 +1,78 @@
+#!/bin/sh
+# For machines that get their dotfiles from mise (mise-dot/install.sh) rather
+# than chezmoi. `mise dot apply` overwrites a rendered file that was edited on
+# this machine, with only a warning, so unattended runs go through here.
+#
+#   dotfiles-mise active   succeeds when this machine uses mise
+#   dotfiles-mise drift    lists local edits an apply would lose or stop at
+#   dotfiles-mise apply    applies, unless there is drift
+#   dotfiles-mise record   remembers what the rendered files look like now
+set -eu
+
+CONF="$HOME/.config/mise/conf.d"
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/mise-dot"
+REPO="$HOME/.dotfiles"
+PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:/opt/homebrew/bin:$PATH"
+export PATH
+cd "$HOME" # in the clone, mise would add that repo's own config
+
+active() { [ -e "$CONF/dotfiles.toml" ]; }
+
+# files <jq filter>: mode, target and source of the matching entries
+files() {
+  _json=$(mise dot status --json) || return 1
+  printf '%s' "$_json" | jq -r ".files[] | select($1) | [.mode, .target, .origin.source] | @tsv"
+}
+
+sum() { cksum < "$1"; }
+
+drift() {
+  _files=$(files '.state == "differs"') || { echo "mise dot status failed" >&2; return 1; }
+  _tab=$(printf '\t')
+  printf '%s\n' "$_files" | while IFS="$_tab" read -r mode target source; do
+    path="$HOME${target#"~"}"
+    case "$mode" in
+      template | copy)
+        [ -f "$path" ] || continue
+        _was=$(awk -F "$_tab" -v t="$target" '$2 == t { print $1 }' "$STATE/rendered" 2>/dev/null) || _was=""
+        [ "$_was" = "$(sum "$path")" ] || echo "$target: edited on this machine; port the edit to ${source#"$HOME"/}"
+        ;;
+      symlink)
+        [ ! -e "$path" ] || [ -L "$path" ] || echo "$target: a real file replaced the link to ${source#"$HOME"/}"
+        ;;
+      symlink-each)
+        (cd "$source" && find . -type f) | while IFS= read -r f; do
+          f=${f#./}
+          [ ! -e "$path/$f" ] || [ -L "$path/$f" ] || echo "$target/$f: a real file replaced the link to ${source#"$HOME"/}/$f"
+        done
+        ;;
+    esac
+  done
+}
+
+record() {
+  _files=$(files '.mode == "template" or .mode == "copy"')
+  mkdir -p "$STATE"
+  printf '%s\n' "$_files" | while IFS="$(printf '\t')" read -r _ target _; do
+    path="$HOME${target#"~"}"
+    if [ -f "$path" ]; then printf '%s\t%s\n' "$(sum "$path")" "$target"; fi
+  done > "$STATE/rendered.new"
+  mv "$STATE/rendered.new" "$STATE/rendered"
+}
+
+apply() {
+  _drift=$(drift)
+  if [ -n "$_drift" ]; then printf 'not applied, local edits:\n%s\n' "$_drift" >&2; return 1; fi
+  # A new commit can change tools, packages or setup too, so it gets the full run.
+  if [ "$(cat "$STATE/applied" 2>/dev/null)" = "$(git -C "$REPO" rev-parse HEAD)" ]; then
+    mise dot apply --yes
+    record
+  else
+    "$REPO/mise-dot/install.sh" "$(basename "$(readlink "$CONF/profile.toml")" .toml)"
+  fi
+}
+
+case "${1:-}" in
+  active | drift | apply | record) "$1" ;;
+  *) echo "usage: dotfiles-mise active|drift|apply|record" >&2; exit 2 ;;
+esac

@@ -1,0 +1,6 @@
+# An agent's own account: ~/.claude is left alone
+[vars]
+profile = "agent"
+
+[bootstrap]
+dotfile_groups = ["common", "personal", "agent"]

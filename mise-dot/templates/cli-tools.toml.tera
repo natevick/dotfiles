@@ -1,0 +1,57 @@
+# Managed base config. Machine-local tools go in ~/.config/mise/config.toml
+# (unmanaged — mise merges it with this file).
+[settings]
+idiomatic_version_file_enable_tools = ["ruby", "node", "yarn", "bun"]
+
+[settings.ruby]
+compile = false
+
+[settings.npm]
+shell_out = true
+
+[tools]
+fzf = "latest"
+zoxide = "latest"
+starship = "latest"
+jq = "latest"      # required by the Claude Code statusline script
+python = "3.13"
+{%- if vars.profile != "container" %}
+{%- if os() != "macos" %}
+eza = "latest"
+{%- else %}
+# eza on macOS lives in [bootstrap.packages] at the bottom of this file, not here.
+{%- endif %}
+bat = "latest"
+fd = "latest"
+ripgrep = "latest"
+node = "24"
+aws-cli = "latest"
+helix = "latest"
+bottom = "latest"    # `btm` — lighter, narrow-friendly
+{%- if vars.profile == "limited" %}
+gh = "latest"
+"npm:@devcontainers/cli" = "latest"
+{%- else %}
+op = "latest"
+{%- endif %}
+{%- if os() == "linux" %}
+"npm:@endevco/aube" = { version = "latest", npm_args = "--ignore-scripts=false" }   # aube — our Node package manager (jdx, same author as mise); its preinstall fetches the arch-specific binary
+"github:aristocratos/btop" = "latest"   # btop via github backend (aqua asset-match is broken, ubi deprecated); Linux release binaries only
+{%- endif %}
+{%- endif %}
+
+{%- if os() == "macos" and vars.profile != "container" and vars.profile != "limited" %}
+
+# Homebrew bottles that mise installs itself via `mise bootstrap packages apply`
+# (run_onchange_after_install-tools.sh). They land in the real /opt/homebrew prefix with a
+# brew-compatible receipt, so `brew list/upgrade/uninstall` all see them — and Homebrew
+# itself need not be present. Third-party taps and casks are supported here too.
+#
+# eza: upstream ships no darwin release asset (v0.23.5 has 16, zero apple), so under
+# [tools] the registry falls through vfox-eza -> cargo-quickinstall, which 404s on a fresh
+# Mac. NOT `"brew:eza"` under [tools]: mise has no brew *tool backend* — that was the
+# invented mechanism in b132e83, and it aborts the entire apply.
+[bootstrap.packages]
+"brew:eza" = "latest"
+"brew:bash" = "latest"
+{%- endif %}

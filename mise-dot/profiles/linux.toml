@@ -1,0 +1,6 @@
+# A Linux host
+[vars]
+profile = "personal"
+
+[bootstrap]
+dotfile_groups = ["common", "claude", "personal", "systemd"]

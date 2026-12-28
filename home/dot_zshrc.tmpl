@@ -119,22 +119,24 @@ bindkey '^[[B' down-line-or-beginning-search; bindkey '^[OB' down-line-or-beginn
 # Added by Cap
 [[ -d "$HOME/.cap/bin" ]] && export PATH="$HOME/.cap/bin:$PATH"
 
-# ---- chezmoi drift nudge ----
+# ---- dotfiles drift nudge ----
 # Shows once when the live machine has drifted from the dotfiles source, then
 # clears. The actual check runs in a detached background job at most once a
 # day; the sync path here is fork-free (stamp read + zsh builtins only).
 () {
+  local diff="chezmoi diff" mise_conf="$HOME/.config/mise/conf.d/dotfiles.toml"
+  [[ -e "$mise_conf" ]] && diff="mise dot diff"
   local dc="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/chezmoi-drift"
   if [[ -s "$dc.out" ]]; then
     local out=$(<"$dc.out")
-    print -P "%F{yellow}chezmoi drift:%f ${out//$'\n'/, } — review with 'chezmoi diff'"
+    print -P "%F{yellow}dotfiles drift:%f ${out//$'\n'/, } — review with '$diff'"
     : >| "$dc.out"
   fi
   zmodload zsh/datetime
   local today; strftime -s today '%Y%m%d' "$EPOCHSECONDS"
   if [[ "$(<"$dc.stamp")" != "$today" ]] 2>/dev/null; then
     print "$today" >| "$dc.stamp" 2>/dev/null
-    command -v chezmoi &>/dev/null && ( {{ if .limited }}{ repo-sync; TOOL_UPDATE_LOG="${dc:h}/daily-update.log" tool-update } &>| "${dc:h}/daily-update.log"; {{ end }}chezmoi status 2>/dev/null >| "$dc.out.tmp" && mv "$dc.out.tmp" "$dc.out" ) &>/dev/null &!
+    ( {{ if .limited }}{ repo-sync; TOOL_UPDATE_LOG="${dc:h}/daily-update.log" tool-update } &>| "${dc:h}/daily-update.log"; {{ end }}if [[ -e "$mise_conf" ]]; then dotfiles-mise drift; else chezmoi status; fi 2>/dev/null >| "$dc.out.tmp" && mv "$dc.out.tmp" "$dc.out" ) &>/dev/null &!
   fi
 }
 

@@ -1,0 +1,6 @@
+# A devcontainer or Codespace
+[vars]
+profile = "container"
+
+[bootstrap]
+dotfile_groups = ["common", "claude", "personal"]
