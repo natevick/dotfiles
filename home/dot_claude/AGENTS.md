@@ -1,6 +1,6 @@
 # Global preferences — Nate Vick
 
-Managed by chezmoi (`~/.local/share/chezmoi` → `home/dot_claude/AGENTS.md`; `~/.claude/CLAUDE.md` is a symlink to it). Edit in the repo, not here — in-place edits get reverted on the next apply.
+Managed in the dotfiles repo (`~/.dotfiles/home/dot_claude/AGENTS.md`; `~/.claude/CLAUDE.md` is the same file). Edit it there, not here.
 
 ## Communication
 
@@ -15,9 +15,9 @@ Managed by chezmoi (`~/.local/share/chezmoi` → `home/dot_claude/AGENTS.md`; `~
 
 ## Environment
 
-- Editor is vim. CLI tools come from mise. Dotfiles are chezmoi-managed at `~/.local/share/chezmoi`.
+- Editor is vim. CLI tools come from mise. Dotfiles live in `~/.dotfiles`, applied by mise where `dotfiles-mise active` succeeds and by chezmoi elsewhere.
 - Browser is Cra, the macOS default. Open links with `rex open URL` and local files with `open FILE`; never launch Google Chrome by name.
-- Before editing a config file in `$HOME`, check `chezmoi managed` — managed files are edited in the repo then `chezmoi apply`d, never in place (in-place edits create drift and get silently reverted).
+- Before editing a config file in `$HOME`, check whether it is managed: `mise dot status --verbose` on a mise machine, `chezmoi managed` elsewhere. Edit managed files in the repo, then run `dotfiles-mise apply` or `chezmoi apply`. Never run `chezmoi apply` on a mise machine: it replaces the links.
 - Detect the Ruby version manager before running Ruby commands.
 - The `norm` account on norm-open-claw belongs to Norm (Nate's AI agent) — never touch its `~/.claude`.
 
