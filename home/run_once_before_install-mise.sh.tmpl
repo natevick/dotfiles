@@ -12,7 +12,7 @@
 # on macOS arrived in 2026.6.6. Erring high only costs an occasional no-op upgrade.
 set -eu
 
-MISE_MIN="2026.8.2"
+MISE_MIN="${MISE_MIN:-2026.8.2}"
 
 MISE=""
 if command -v mise >/dev/null 2>&1; then

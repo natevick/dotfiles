@@ -4,3 +4,10 @@ profile = "personal"
 
 [bootstrap]
 dotfile_groups = ["common", "claude", "personal", "updates", "mac", "mac-gui"]
+
+# If an app doesn't list a new font, run `killall fontd` and reopen the app.
+# AeroSpace comes from its author's own tap; it isn't in homebrew-cask.
+[bootstrap.packages]
+"brew-cask:font-fira-code" = "latest"
+"brew-cask:font-fira-code-nerd-font" = "latest"
+"brew-cask:nikitabobko/tap/aerospace" = { adopt = true }
