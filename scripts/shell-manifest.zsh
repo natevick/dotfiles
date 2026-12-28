@@ -12,7 +12,19 @@ for t in mise starship fzf zoxide jq eza bat fd rg tmux vim; do
   if command -v "$t" >/dev/null 2>&1; then echo "tool:$t=present"; else echo "tool:$t=MISSING"; fi
 done
 
-for a in ls ll la lt cat grep zrc tmrc; do
+# aliases.zsh defines these as functions when eza/bat exist, else as aliases.
+# Newlines are flattened: the manifest is sorted, so an entry must be one line.
+for c in ls ll la lt cat; do
+  if [[ -n "${aliases[$c]:-}" ]]; then
+    echo "command:$c=alias ${aliases[$c]}"
+  elif [[ -n "${functions[$c]:-}" ]]; then
+    echo "command:$c=function ${${functions[$c]//[$'\n\t']/ }}"
+  else
+    echo "command:$c=MISSING"
+  fi
+done
+
+for a in grep zrc tmrc; do
   echo "alias:$a=${aliases[$a]:-MISSING}"
 done
 
