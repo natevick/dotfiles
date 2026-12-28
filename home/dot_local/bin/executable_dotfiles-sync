@@ -8,6 +8,8 @@
 #      "Only" is checked, not assumed: the source must still render to exactly what chezmoi
 #      last wrote. If both sides changed, or the file is a template/modify_ script, re-add
 #      would clobber the other side, so it is reported and left alone.
+#      With mise, plain files are links into the clone, so step 2 has them. An edit to a
+#      rendered file, or a link an app replaced with a real file, is reported.
 #   2. Every repo — commit whatever is dirty, rebase onto upstream, push. Hooks (gitleaks)
 #      are never bypassed: a blocked commit is reported, not forced.
 #
@@ -29,6 +31,7 @@ op_agent="$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
 if [ -S "$op_agent" ] && [ -z "${SSH_CONNECTION-}" ]; then export SSH_AUTH_SOCK="$op_agent"; fi
 
 dotfiles_clone() {
+  if uses_mise; then echo "$HOME/.dotfiles"; return; fi
   src=$(chezmoi source-path 2>/dev/null)
   if [ -n "$src" ] && root=$(git -C "$src" rev-parse --show-toplevel 2>/dev/null); then
     echo "$root"
@@ -36,6 +39,8 @@ dotfiles_clone() {
     echo "$HOME/.dotfiles"
   fi
 }
+
+uses_mise() { dotfiles-mise active 2>/dev/null; }
 
 hooks_missing() {
   [ -f "$1/.pre-commit-config.yaml" ] && ! (cd "$1" && [ -x "$(git rev-parse --git-path hooks/pre-commit)" ])
@@ -51,6 +56,15 @@ problem() {
   PROBLEMS="${PROBLEMS}- $1
 "
   printf 'dotfiles-sync: %s\n' "$1" >&2
+}
+
+report_mise_drift() {
+  drift=$(dotfiles-mise drift 2>"$CHEZMOI_ERR") || { problem "dotfiles-mise drift failed: $(cat "$CHEZMOI_ERR")"; return; }
+  while IFS= read -r l; do
+    [ -z "$l" ] || problem "mise: $l"
+  done <<EOF
+$drift
+EOF
 }
 
 capture_chezmoi_drift() {
@@ -197,7 +211,7 @@ CHEZMOI_ERR=$(mktemp)
 trap 'rm -f "$DRIFT_OUT" "$CHEZMOI_ERR"' EXIT
 
 log "--- dotfiles-sync start"
-capture_chezmoi_drift # before the repo loop, so captured files ride this run's commit
+if uses_mise; then report_mise_drift; else capture_chezmoi_drift; fi # before the repo loop, so captured files ride this run's commit
 for repo in $REPOS; do sync_repo "$repo"; done
 
 mkdir -p "$(dirname "$STATUS")"

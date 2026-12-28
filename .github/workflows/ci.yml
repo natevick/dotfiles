@@ -96,6 +96,8 @@ jobs:
           sudo mkdir -p "$rex" && sudo touch "$rex/rex"
       - name: chezmoi and mise run the same setup commands
         run: ./tests/test-mise-setup.sh
+      - name: A home can go from chezmoi to mise and back
+        run: ./tests/test-mise-switch.sh
 
   # The same trial for real: mise-dot/install.sh on a machine with nothing on it.
   mise-install:

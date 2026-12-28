@@ -41,6 +41,7 @@ exclude = ["/*"] # deploy only the entries below
 "~/.config/zsh/aliases.zsh" = "home/dot_config/zsh/aliases.zsh"
 "~/.config/zsh/plugins.zsh" = "home/dot_config/zsh/plugins.zsh"
 "~/.config/zsh/functions/devcontainer" = { source = "home/dot_config/zsh/functions/devcontainer", variants = [{ os = "macos" }] }
+"~/.local/bin/dotfiles-mise" = "home/dot_local/bin/executable_dotfiles-mise"
 "~/.local/bin/repo-sync" = "home/dot_local/bin/executable_repo-sync"
 "~/.codex" = { permissions = "0700" }
 "~/.grok" = { permissions = "0700" }

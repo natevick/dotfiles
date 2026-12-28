@@ -16,6 +16,20 @@ fi
 PROFILE=$1
 shift
 
+DOTFILES_MISE="$REPO/home/dot_local/bin/executable_dotfiles-mise"
+# Neither tool's local edits get overwritten: mise would replace them.
+if "$DOTFILES_MISE" active; then
+  edits=$("$DOTFILES_MISE" drift)
+elif [ -f "$HOME/.config/chezmoi/chezmoi.toml" ] && command -v chezmoi >/dev/null 2>&1; then
+  edits=$(chezmoi status --exclude=scripts)
+else
+  edits=""
+fi
+if [ -n "$edits" ]; then
+  printf 'These differ from the repo. Sort them out first:\n%s\n' "$edits" >&2
+  exit 1
+fi
+
 # The config names its sources under ~/.dotfiles, wherever the clone is.
 [ -e "$HOME/.dotfiles" ] || ln -s "$REPO" "$HOME/.dotfiles"
 if [ "$(cd "$HOME/.dotfiles" && pwd -P)" != "$REPO" ]; then
@@ -37,3 +51,6 @@ mise bootstrap --yes --skip packages "$@"
 mise bootstrap packages apply --yes || echo "!!! some packages did not install; see above" >&2
 # On a new home the first run creates ~/.codex and ~/.grok after it set permissions.
 mise dot apply --yes
+
+"$DOTFILES_MISE" record
+git -C "$REPO" rev-parse HEAD > "${XDG_STATE_HOME:-$HOME/.local/state}/mise-dot/applied"
