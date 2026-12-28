@@ -81,7 +81,13 @@ systemd_timers() {
     echo "==> note: run 'loginctl enable-linger' manually so timers fire while logged out"
 }
 
-# ---- macOS agents ----
+# ---- macOS ----
+# Not in dotfiles.toml: mise stops the whole run when a link's source is missing.
+rex_link() {
+  _rex="/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex"
+  if [ -e "$_rex" ]; then ln -sf "$_rex" "$HOME/.local/bin/rex"; fi
+}
+
 launchd_agents() {
   for _label in com.natevick.claude-memory-backup com.natevick.repo-sync com.natevick.tool-update; do
     launchctl bootout "gui/$(id -u)/$_label" 2>/dev/null || true
@@ -111,5 +117,6 @@ if [ "$OS" = Linux ]; then
     on_change systemd-timers systemd_timers "$_units"/claude-memory-backup.* "$_units"/repo-sync.*
   fi
 elif [ "$PROFILE" = personal ]; then
+  rex_link
   on_change launchd launchd_agents "$HOME"/Library/LaunchAgents/com.natevick.*.plist
 fi

@@ -80,19 +80,20 @@ jobs:
       - uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
         with:
           install_args: chezmoi python
-      # The templates look for these two apps, so stand-ins turn on commit signing and the rex link.
-      - name: Stand in for 1Password and Rex
+      # The gitconfig template looks for 1Password, so a stand-in turns on commit signing.
+      - name: Stand in for 1Password
         if: runner.os == 'macOS'
-        run: |
-          rex="/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS"
-          sudo mkdir -p /Applications/1Password.app "$rex"
-          printf '#!/bin/sh\n' | sudo tee "$rex/rex" >/dev/null
-          sudo chmod +x "$rex/rex"
+        run: sudo mkdir -p /Applications/1Password.app
       - name: Stand in for the Rex package
         if: runner.os == 'Linux'
         run: sudo mkdir -p /usr/lib/systemd/user && sudo touch /usr/lib/systemd/user/rex.socket
       - name: chezmoi and mise deploy the same files
         run: ./tests/test-mise-parity.sh
+      - name: Stand in for the Rex app
+        if: runner.os == 'macOS'
+        run: |
+          rex="/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS"
+          sudo mkdir -p "$rex" && sudo touch "$rex/rex"
       - name: chezmoi and mise run the same setup commands
         run: ./tests/test-mise-setup.sh
 

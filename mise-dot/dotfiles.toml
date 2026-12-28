@@ -95,7 +95,6 @@ exclude = ["/*"]
 "~/.ssh/config" = { source = "../private_dot_ssh/private_config", mode = "copy", permissions = "0600" }
 "~/.config/cmux/dock.json" = "../dot_config/cmux/dock.json"
 "~/.local/bin/dotfiles-hourly-sync" = "../dot_local/bin/executable_dotfiles-hourly-sync"
-"~/.local/bin/rex" = "/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex"
 "~/Library/LaunchAgents/com.natevick.claude-memory-backup.plist" = { source = "../../mise-dot/templates/com.natevick.claude-memory-backup.plist.tera", mode = "template" }
 "~/Library/LaunchAgents/com.natevick.repo-sync.plist" = { source = "../../mise-dot/templates/com.natevick.repo-sync.plist.tera", mode = "template" }
 "~/Library/LaunchAgents/com.natevick.tool-update.plist" = { source = "../../mise-dot/templates/com.natevick.tool-update.plist.tera", mode = "template" }

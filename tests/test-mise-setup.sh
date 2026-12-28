@@ -67,6 +67,9 @@ for p in $profiles; do
   run "$b" sh "$REPO/mise-dot/setup.sh" "$profile" > /dev/null 2>&1 || fail=1
   check "a second run changes nothing" "$(grep -vE '^(gh extension list|rex-server-update)' "$b/log")" ""
   if [ "$p" = mac ]; then
+    if [ -d /Applications/Rex.app ]; then
+      check "rex links into the app" "$(readlink "$b/.local/bin/rex")" "/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex"
+    fi
     echo changed > "$b/Library/LaunchAgents/com.natevick.repo-sync.plist"; : > "$b/log"
     run "$b" sh "$REPO/mise-dot/setup.sh" "$profile" > /dev/null 2>&1 || fail=1
     check "a changed plist reloads the agents" "$(grep -c '^launchctl bootstrap' "$b/log")" 3
