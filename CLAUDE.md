@@ -11,5 +11,6 @@ Dotfiles managed with [chezmoi](https://chezmoi.io). Source root is `home/` (via
 ## Read when relevant
 
 - `docs/chezmoi.md` — editing/apply workflow, file-naming conventions, run-script semantics, templating profiles, and the `modify_settings.json` ownership trap. Read before touching anything under `home/`.
+- `docs/mise-dot.md` — the trial of `mise dot` as a chezmoi replacement. Read before touching `mise-dot/`, a template, or a settings merge: both versions have to match.
 - `docs/shell-performance.md` — the startup budget, how to measure, `_eval_cached`, and sync-vs-turbo loading rules. Read before touching `dot_zshrc.tmpl` or `plugins.zsh`.
 - `docs/superpowers/specs/2026-06-22-chezmoi-migration-design.md` — original migration design and rationale.

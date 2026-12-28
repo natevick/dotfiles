@@ -1,0 +1,6 @@
+# A Mac with a screen
+[vars]
+profile = "personal"
+
+[bootstrap]
+dotfile_groups = ["common", "claude", "personal", "updates", "mac", "mac-gui"]

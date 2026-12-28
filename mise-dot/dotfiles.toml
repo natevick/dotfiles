@@ -1,0 +1,122 @@
+# Trial: the same dotfiles chezmoi deploys, declared for `mise dot`.
+# Nothing reads this file yet; tests/test-mise-parity.sh compares the two.
+# Plain files come straight from home/, so there is one copy of each. Only
+# templates and settings merges have a mise version, in templates/ and merge/.
+#
+# A machine loads this file, one of profiles/*.toml, and its own name/email.
+
+[settings]
+dotfiles.root = "~/.dotfiles"
+
+[vars]
+name = "Nate Vick"
+email = "nate@vick.codes"
+ssh_signing_key = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQDhRtxLLl2vDUMDfvb0kOXYP4/iwNMACV7oKGNTVrKRrBCRJ8Dbz+UgeeA0WlKlX07HuRYNfOK7dIHVuOORJ2pZipGSTN78sXtiB4Ei5A2kB21AtWB3HcNAngtvsBSzvULUWQbO4D6lcGmH8oiz+kK5i/Hv19rRkKaG6lVCJeafsasoJiKITH8EG6c5bdU+lMoMPRsTpwrftn9be9ut62p4DLXNeMAH0VOVSROSwyNR7YmZ0i9mEr/UKRB7655RrK+23K3+MsGWIY124FNonNq0xRM/xcYinkYAcBvFjUqQzI1vDjnWPpkeh5WyT/jHFd+GiXkDL2b9dy+/nWJpJm7rEyZpaB5nKiayu/m0mwRsi1RX6yuMdvzzcl55rFU3Tq6FV7BZzH1RGctDsM1gSsNeBJf6X/rgl8IOr1feDvkf/7fYeOASg7CDI8QJ1KjvjDsetqGGDw5DVvYoA9wo6P+NNCVvRVSMVLAUac9vJ92u9gbtK7e42jlYE/4uUMhC4+j+Dhe/dSMHenSkVHJa6GuZrzzsnbkLV5uZeve/J6FawsxNyPpdx328TSNVWwHhFGHaoKNy/kxwlAqGvVSM7VR4pjAvATHblSiz4nHIvTy/knm6DgTbmNnb8wZEDr/JC6Y4kHjVBbs8AL/paSmJmea5X6XF8GpVfK7CI6Trr2qE8Q=="
+
+# ---- every machine ----
+[dotfile_groups.common]
+root = "."
+exclude = ["/*"] # deploy only the entries below
+
+[dotfile_groups.common.entries]
+"~/.zshenv" = "home/dot_zshenv"
+"~/.zshrc" = { source = "mise-dot/templates/zshrc.tera", mode = "template" }
+"~/.tmux.conf" = "home/dot_tmux.conf"
+"~/.gitconfig" = { source = "mise-dot/templates/gitconfig.tera", mode = "template" }
+"~/.gitconfig.personal" = "home/dot_gitconfig.personal"
+"~/.gitignore_global" = "home/dot_gitignore_global"
+"~/.config/git/allowed_signers" = { source = "mise-dot/templates/allowed_signers.tera", mode = "template" }
+"~/.config/helix" = "home/dot_config/helix"
+"~/.config/mise/conf.d/cli-tools.toml" = { source = "mise-dot/templates/cli-tools.toml.tera", mode = "template" }
+"~/.config/rex" = "home/dot_config/rex"
+"~/.config/starship.toml" = "home/dot_config/starship.toml"
+"~/.config/zsh/aliases.zsh" = "home/dot_config/zsh/aliases.zsh"
+"~/.config/zsh/plugins.zsh" = "home/dot_config/zsh/plugins.zsh"
+"~/.config/zsh/functions/devcontainer" = { source = "home/dot_config/zsh/functions/devcontainer", variants = [{ os = "macos" }] }
+"~/.local/bin/repo-sync" = "home/dot_local/bin/executable_repo-sync"
+"~/.codex" = { permissions = "0700" }
+"~/.grok" = { permissions = "0700" }
+"~/.ssh" = { permissions = "0700" }
+# These apps write to their own config, so only the listed keys are ours.
+"~/.codex/config.toml/shared" = { source = "mise-dot/merge/codex.toml", merge = true, permissions = "0600" }
+"~/.grok/config.toml/shared" = { source = "mise-dot/merge/grok.toml", merge = true, permissions = "0600" }
+
+# ---- everything but agent accounts, whose ~/.claude is their own ----
+[dotfile_groups.claude]
+root = "home/dot_claude"
+exclude = ["/*"]
+
+[dotfile_groups.claude.entries]
+"~/.claude/AGENTS.md" = "AGENTS.md"
+"~/.claude/CLAUDE.md" = "AGENTS.md"
+"~/.claude/statusline.sh" = "executable_statusline.sh"
+"~/.claude/settings.json/shared" = { source = "../../mise-dot/merge/claude-settings.json", merge = true }
+
+# ---- everything but limited accounts ----
+[dotfile_groups.personal]
+root = "home/dot_local/bin"
+exclude = ["/*"]
+
+[dotfile_groups.personal.entries]
+"~/.local/bin/claude-memory-backup" = "executable_claude-memory-backup"
+"~/.local/bin/dotfiles-sync" = "executable_dotfiles-sync"
+"~/.local/bin/github-pat-install" = "executable_github-pat-install"
+
+# ---- Macs and limited accounts ----
+[dotfile_groups.updates]
+root = "home/dot_local"
+exclude = ["/*"]
+
+[dotfile_groups.updates.entries]
+"~/.local/bin/tool-update" = "bin/executable_tool-update"
+
+# ---- Linux hosts ----
+[dotfile_groups.systemd]
+root = "home/dot_config/systemd"
+exclude = ["/*"]
+
+[dotfile_groups.systemd.entries]
+"~/.config/systemd/user" = "user"
+
+# ---- Macs ----
+[dotfile_groups.mac]
+root = "home/Library"
+exclude = ["/*"]
+
+[dotfile_groups.mac.entries]
+"~/.ssh/config" = { source = "../private_dot_ssh/private_config", mode = "copy", permissions = "0600" }
+"~/.config/cmux/dock.json" = "../dot_config/cmux/dock.json"
+"~/.local/bin/dotfiles-hourly-sync" = "../dot_local/bin/executable_dotfiles-hourly-sync"
+"~/.local/bin/rex" = "/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex"
+"~/Library/LaunchAgents/com.natevick.claude-memory-backup.plist" = { source = "../../mise-dot/templates/com.natevick.claude-memory-backup.plist.tera", mode = "template" }
+"~/Library/LaunchAgents/com.natevick.repo-sync.plist" = { source = "../../mise-dot/templates/com.natevick.repo-sync.plist.tera", mode = "template" }
+"~/Library/LaunchAgents/com.natevick.tool-update.plist" = { source = "../../mise-dot/templates/com.natevick.tool-update.plist.tera", mode = "template" }
+
+# ---- Macs with a screen ----
+[dotfile_groups.mac-gui]
+root = "home"
+exclude = ["/*"]
+
+[dotfile_groups.mac-gui.entries]
+"~/.aerospace.toml" = "dot_aerospace.toml"
+"~/.claude/skills/use-spark/SKILL.md" = "dot_claude/skills/use-spark/SKILL.md"
+
+# ---- agent accounts: these gh and git shadow the real ones ----
+[dotfile_groups.agent]
+root = "home/dot_local/lib"
+exclude = ["/*"]
+
+[dotfile_groups.agent.entries]
+"~/.local/bin/gh" = "../bin/executable_gh"
+"~/.local/bin/git" = "../bin/executable_git"
+"~/.local/bin/git-credential-github-org" = "../bin/executable_git-credential-github-org"
+"~/.local/lib/norm-audit.sh" = "norm-audit.sh"
+
+# ---- limited accounts ----
+[dotfile_groups.limited]
+root = "home/dot_config/zsh"
+exclude = ["/*"]
+
+[dotfile_groups.limited.entries]
+"~/.config/zsh/limited.zsh" = "limited.zsh"
+"~/.local/bin/rex-server-update" = { source = "../../dot_local/bin/executable_rex-server-update", variants = [{ os = "linux" }] }

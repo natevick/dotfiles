@@ -1,0 +1,6 @@
+# A dev account with no 1Password, admin rights or pushing
+[vars]
+profile = "limited"
+
+[bootstrap]
+dotfile_groups = ["common", "claude", "updates", "limited"]

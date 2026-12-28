@@ -64,6 +64,33 @@ jobs:
           sudo apt-get update && sudo apt-get install -y --no-install-recommends zsh
           ./tests/test-zsh-aliases.sh
 
+  # Trial of `mise dot` as a chezmoi replacement: both have to produce the same home.
+  # Not in report-failure while it is a trial.
+  mise-parity:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
+        with:
+          install_args: chezmoi python
+      # The templates look for these two apps, so stand-ins turn on commit signing and the rex link.
+      - name: Stand in for 1Password and Rex
+        if: runner.os == 'macOS'
+        run: |
+          rex="/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS"
+          sudo mkdir -p /Applications/1Password.app "$rex"
+          printf '#!/bin/sh\n' | sudo tee "$rex/rex" >/dev/null
+          sudo chmod +x "$rex/rex"
+      - name: chezmoi and mise deploy the same files
+        run: ./tests/test-mise-parity.sh
+
   # Acceptance gate from the migration design: a throwaway container applies the
   # repo non-interactively via install.sh and lands a working shell.
   bootstrap:
