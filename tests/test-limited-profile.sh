@@ -50,6 +50,8 @@ check "Claude Code is installed" "$(has 'claude.ai/install.sh' "$(script limited
 echo "contents"
 git_limited="$(cm limited cat "$TMP/limited/.gitconfig")"
 check "commits are not signed" "$(has 'gpgsign|signingkey' "$git_limited")" no
+signers="$(cm limited cat "$TMP/limited/.config/git/allowed_signers")"
+check "git trusts both signing keys" "$(grep -cE '^nate@vick\.codes[^ ]* namespaces="git" ssh-(rsa|ed25519) AAAA' <<<"$signers")" 2
 check "git finds gh on the PATH" "$(has 'helper = !gh auth git-credential' "$git_limited")" yes
 tools="$(cm limited cat "$TMP/limited/.config/mise/conf.d/cli-tools.toml")"
 check "no 1Password CLI" "$(has '^op =' "$tools")" no
