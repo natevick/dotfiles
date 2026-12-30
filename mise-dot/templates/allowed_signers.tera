@@ -1,3 +1,4 @@
 {#- The keys git trusts when it verifies SSH-signed commits, one line per
     key: principals (the committer emails it may sign for), then the key. -#}
 nate@vick.codes{% if vars.profile != "agent" and vars.email != "nate@vick.codes" %},{{ vars.email }}{% endif %} namespaces="git" {{ vars.ssh_signing_key }}
+nate@vick.codes{% if vars.profile != "agent" and vars.email != "nate@vick.codes" %},{{ vars.email }}{% endif %} namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN9v3y3E4mVppU4sSesAdsprKG13VikY5Tr5ofGhRUNy
