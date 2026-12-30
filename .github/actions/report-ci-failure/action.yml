@@ -26,7 +26,7 @@ runs:
   steps:
     # Join the tailnet as an ephemeral tag:ci node. Reaped automatically after the job.
     - name: Join tailnet (ephemeral)
-      uses: tailscale/github-action@6cae46e2d796f265265cfcf628b72a32b4d7cade # v3.3.0
+      uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
       with:
         oauth-client-id: ${{ inputs.tailscale-oauth-client-id }}
         oauth-secret: ${{ inputs.tailscale-oauth-secret }}
