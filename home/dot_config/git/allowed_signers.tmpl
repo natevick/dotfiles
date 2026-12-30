@@ -5,4 +5,4 @@
 {{-   $principals = append $principals .email -}}
 {{- end -}}
 {{ join "," $principals }} namespaces="git" {{ includeTemplate "ssh-signing-key" . | trim }}
-{{ join "," $principals }} namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN9v3y3E4mVppU4sSesAdsprKG13VikY5Tr5ofGhRUNy
+{{ join "," $principals }} namespaces="git" {{ includeTemplate "broker-signing-key" . | trim }}
