@@ -17,4 +17,6 @@ rex.bind("ctrl+a>-", "pane.split", { direction = "down" })
 
 if rex.plugin then
   rex.plugin{ name = "agents", module = "agents" }
+  rex.plugin{ name = "todo", module = "todo" }
+  rex.plugin{ name = "doc", module = "doc" }
 end

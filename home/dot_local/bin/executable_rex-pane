@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() { echo "usage: rex-pane todo [FILE] | rex-pane doc FILE" >&2; exit 2; }
+fail() { echo "rex-pane: $*" >&2; exit 1; }
+
+kind="${1:-}"
+case "$kind" in
+  todo) [ $# -le 2 ] || usage; flavor=vick.todo.list; file="${2:-$HOME/nate-todo/LIST.md}"; label=todo; ratio=38 ;;
+  doc) [ $# -eq 2 ] || usage; flavor=vick.doc.page; file="$2"; label=doc; ratio=50 ;;
+  *) usage ;;
+esac
+
+[ -f "$file" ] || fail "no file at $file"
+file="$(cd "$(dirname "$file")" && pwd)/$(basename "$file")"
+[ -n "${REX_BLOCK:-}" ] || { echo "rex-pane: not inside rex; the file is $file"; exit 0; }
+
+rex=(rex --autostart=false)
+me="$("${rex[@]}" block inspect "$REX_BLOCK" --json)"
+session="$(jq -er .session_id <<<"$me")"
+window="$(jq -er .block.window_id <<<"$me")"
+options="$(jq -nc --arg file "$file" '{file: $file}')"
+
+while read -r open; do
+  [ -n "$open" ] || continue
+  if [ "$kind" = doc ]; then
+    "${rex[@]}" block call -s "$session" -b "$open" open "$options" >/dev/null
+  elif [ "$("${rex[@]}" block call -s "$session" -b "$open" list '{}' | jq -r .file)" != "$file" ]; then
+    continue
+  fi
+  echo "rex-pane: $file is in $open"
+  exit 0
+done < <("${rex[@]}" block ls -s "$session" -w "$window" --json \
+  | jq -r --arg flavor "$flavor" '.blocks[] | select(.flavor == $flavor) | .block_id')
+
+new="$("${rex[@]}" block new -s "$session" -b "$REX_BLOCK" --split=right --ratio "$ratio" --label "$label" --focus=false "$flavor" "$options")"
+echo "rex-pane: $file is in $new"
